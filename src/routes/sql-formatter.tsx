@@ -1,0 +1,182 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { CopyButton } from "@/components/tools/CopyButton";
+import {
+  ContentSection,
+  FaqSection,
+  RelatedTools,
+  ToolHero,
+} from "@/components/tools/ToolPage";
+import { formatSql, minifySql, type SqlCase } from "@/lib/sql-format";
+
+export const Route = createFileRoute("/sql-formatter")({
+  head: () => ({
+    meta: [
+      { title: "SQL Formatter & Query Beautifier — devbench" },
+      {
+        name: "description",
+        content:
+          "Free online SQL formatter: indent messy queries, choose uppercase or lowercase keywords, and minify SQL back to one line. Runs fully in your browser.",
+      },
+      { property: "og:title", content: "SQL Formatter & Query Beautifier — devbench" },
+      {
+        property: "og:description",
+        content:
+          "Beautify and minify SQL queries with keyword casing options — free, private, no signup.",
+      },
+      { property: "og:url", content: "/sql-formatter" },
+      { property: "og:type", content: "article" },
+    ],
+    links: [{ rel: "canonical", href: "/sql-formatter" }],
+  }),
+  component: SqlFormatterPage,
+});
+
+const SAMPLE =
+  "select u.id, u.email, count(o.id) as orders from users u left join orders o on o.user_id = u.id where u.created_at > '2024-01-01' and u.active = true group by u.id, u.email order by orders desc limit 20;";
+
+function SqlFormatterPage() {
+  const [input, setInput] = useState(SAMPLE);
+  const [output, setOutput] = useState("");
+  const [keywordCase, setKeywordCase] = useState<SqlCase>("upper");
+  const [indent, setIndent] = useState(2);
+
+  return (
+    <>
+      <ToolHero
+        title="SQL Formatter"
+        tagline="Paste a raw or minified query and get readable, indented SQL with clause-per-line layout and your choice of keyword casing. Works with common SQL dialects."
+      />
+
+      <section className="mx-auto max-w-6xl px-4 py-8">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={() => setOutput(formatSql(input, { keywordCase, indent }))}>Format</Button>
+          <Button variant="secondary" onClick={() => setOutput(minifySql(input))}>
+            Minify
+          </Button>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <label htmlFor="kw">Keywords</label>
+            <select
+              id="kw"
+              value={keywordCase}
+              onChange={(e) => setKeywordCase(e.target.value as SqlCase)}
+              className="h-8 rounded-md border border-input bg-surface px-2 text-sm text-foreground"
+            >
+              <option value="upper">UPPERCASE</option>
+              <option value="lower">lowercase</option>
+              <option value="preserve">Preserve</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <label htmlFor="sqlindent">Indent</label>
+            <select
+              id="sqlindent"
+              value={indent}
+              onChange={(e) => setIndent(Number(e.target.value))}
+              className="h-8 rounded-md border border-input bg-surface px-2 text-sm text-foreground"
+            >
+              <option value={2}>2 spaces</option>
+              <option value={4}>4 spaces</option>
+            </select>
+          </div>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setInput("");
+              setOutput("");
+            }}
+          >
+            Clear
+          </Button>
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="card-surface flex min-h-[22rem] flex-col p-3">
+            <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">Query</p>
+            <Textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              spellCheck={false}
+              placeholder="SELECT * FROM users WHERE …"
+              className="min-h-[18rem] flex-1 resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
+            />
+          </div>
+          <div className="card-surface flex min-h-[22rem] flex-col p-3">
+            <div className="flex items-center justify-between gap-2 px-1 pb-2">
+              <p className="text-xs font-medium text-muted-foreground">Formatted</p>
+              <CopyButton value={output} />
+            </div>
+            <pre className="flex-1 overflow-auto rounded-md bg-background p-3 font-mono text-sm whitespace-pre-wrap break-words">
+              <code>{output}</code>
+            </pre>
+          </div>
+        </div>
+      </section>
+
+      <ContentSection title="What is SQL formatting?">
+        <p>
+          SQL formatting rewrites a query&apos;s whitespace so its structure becomes visible. Each
+          major clause — SELECT, FROM, JOIN, WHERE, GROUP BY, ORDER BY — starts on its own line, the
+          expressions beneath it are indented, and boolean conditions line up underneath the clause
+          they belong to. The query itself is unchanged; only the layout differs.
+        </p>
+        <p>
+          This matters most for queries you did not write: an ORM-generated statement pulled from a
+          slow-query log, a one-line query copied out of application code, or a report someone
+          emailed you. Reading a 400-character single line to find the join condition is slow and
+          error-prone. Formatted, the same query can be scanned in seconds.
+        </p>
+        <p>
+          Keyword casing is the other half of readability. Most teams standardise on uppercase
+          keywords with lowercase identifiers so the language and your schema are visually distinct.
+          This tool lets you apply either convention, or leave casing exactly as you typed it.
+        </p>
+      </ContentSection>
+
+      <ContentSection title="Why use this SQL formatter">
+        <p>
+          It is fully client-side. Queries often contain table names, column names and literal values
+          that reveal a lot about a production system, so the safest formatter is one that never
+          transmits the query at all. Nothing you paste here leaves your browser.
+        </p>
+        <p>
+          It is dialect-agnostic by design. Rather than parsing to a specific dialect&apos;s grammar,
+          it works on a token level, so Postgres, MySQL, SQLite, SQL Server and BigQuery queries all
+          format sensibly — including quoted identifiers, comments and string literals, which are
+          left untouched.
+        </p>
+        <p>
+          And it stays out of your way: no account, no query size cap, no ads crowding the editor.
+        </p>
+      </ContentSection>
+
+      <ContentSection title="How to use it">
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>Paste your SQL query into the left panel.</li>
+          <li>Choose whether keywords should be uppercased, lowercased, or left as-is.</li>
+          <li>Pick an indent width of two or four spaces.</li>
+          <li>Press <strong>Format</strong> to beautify, or <strong>Minify</strong> to collapse the query onto one line.</li>
+          <li>Press <strong>Copy</strong> to grab the result, or <strong>Clear</strong> to reset both panels.</li>
+        </ol>
+      </ContentSection>
+
+      <RelatedTools exclude="/sql-formatter" />
+
+      <FaqSection
+        title="SQL formatter FAQ"
+        items={[
+          { q: "Is my query sent to a server?", a: "No. Formatting happens locally in your browser, so table names, column names and literals never leave your device." },
+          { q: "Which SQL dialects are supported?", a: "The formatter is dialect-agnostic and works on tokens rather than a dialect grammar, so Postgres, MySQL, SQLite, SQL Server, Oracle and BigQuery queries all format well." },
+          { q: "Does formatting change what the query does?", a: "No. Only whitespace and, if you choose, keyword capitalisation change. String literals, quoted identifiers and comments are preserved verbatim." },
+          { q: "Can it format multiple statements at once?", a: "Yes. Statements separated by semicolons are each formatted and kept in order." },
+          { q: "Does it validate my SQL?", a: "No. It is a formatter, not a parser or linter — an invalid query will still be re-indented rather than rejected." },
+          { q: "What happens to my comments?", a: "Line comments starting with -- are preserved on their own line at the current indent level." },
+          { q: "Why are AND and OR indented under WHERE?", a: "Putting each boolean condition on its own indented line makes it obvious which conditions belong to the same clause, especially in long filters." },
+          { q: "Is there a size limit?", a: "No hard limit. Very large scripts are formatted in the browser, so extremely long input may take a moment." },
+        ]}
+      />
+    </>
+  );
+}
