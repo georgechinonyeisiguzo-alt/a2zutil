@@ -10,33 +10,154 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as JsonFormatterRouteImport } from './routes/json-formatter'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SqlFormatterRouteImport } from './routes/sql-formatter'
+import { Route as StringIdFormatterRouteImport } from './routes/string-id-formatter'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WebhookReceiverRouteImport } from './routes/webhook-receiver'
+import { Route as ApiPublicHookTokenRouteImport } from './routes/api/public/hook.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JsonFormatterRoute = JsonFormatterRouteImport.update({
+  id: '/json-formatter',
+  path: '/json-formatter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SqlFormatterRoute = SqlFormatterRouteImport.update({
+  id: '/sql-formatter',
+  path: '/sql-formatter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StringIdFormatterRoute = StringIdFormatterRouteImport.update({
+  id: '/string-id-formatter',
+  path: '/string-id-formatter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebhookReceiverRoute = WebhookReceiverRouteImport.update({
+  id: '/webhook-receiver',
+  path: '/webhook-receiver',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHookTokenRoute = ApiPublicHookTokenRouteImport.update({
+  id: '/api/public/hook/$token',
+  path: '/api/public/hook/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/faq': typeof FaqRoute
+  '/json-formatter': typeof JsonFormatterRoute
+  '/privacy': typeof PrivacyRoute
+  '/sql-formatter': typeof SqlFormatterRoute
+  '/string-id-formatter': typeof StringIdFormatterRoute
+  '/terms': typeof TermsRoute
+  '/webhook-receiver': typeof WebhookReceiverRoute
+  '/api/public/hook/$token': typeof ApiPublicHookTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/faq': typeof FaqRoute
+  '/json-formatter': typeof JsonFormatterRoute
+  '/privacy': typeof PrivacyRoute
+  '/sql-formatter': typeof SqlFormatterRoute
+  '/string-id-formatter': typeof StringIdFormatterRoute
+  '/terms': typeof TermsRoute
+  '/webhook-receiver': typeof WebhookReceiverRoute
+  '/api/public/hook/$token': typeof ApiPublicHookTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/faq': typeof FaqRoute
+  '/json-formatter': typeof JsonFormatterRoute
+  '/privacy': typeof PrivacyRoute
+  '/sql-formatter': typeof SqlFormatterRoute
+  '/string-id-formatter': typeof StringIdFormatterRoute
+  '/terms': typeof TermsRoute
+  '/webhook-receiver': typeof WebhookReceiverRoute
+  '/api/public/hook/$token': typeof ApiPublicHookTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/faq'
+    | '/json-formatter'
+    | '/privacy'
+    | '/sql-formatter'
+    | '/string-id-formatter'
+    | '/terms'
+    | '/webhook-receiver'
+    | '/api/public/hook/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/faq'
+    | '/json-formatter'
+    | '/privacy'
+    | '/sql-formatter'
+    | '/string-id-formatter'
+    | '/terms'
+    | '/webhook-receiver'
+    | '/api/public/hook/$token'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/faq'
+    | '/json-formatter'
+    | '/privacy'
+    | '/sql-formatter'
+    | '/string-id-formatter'
+    | '/terms'
+    | '/webhook-receiver'
+    | '/api/public/hook/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  FaqRoute: typeof FaqRoute
+  JsonFormatterRoute: typeof JsonFormatterRoute
+  PrivacyRoute: typeof PrivacyRoute
+  SqlFormatterRoute: typeof SqlFormatterRoute
+  StringIdFormatterRoute: typeof StringIdFormatterRoute
+  TermsRoute: typeof TermsRoute
+  WebhookReceiverRoute: typeof WebhookReceiverRoute
+  ApiPublicHookTokenRoute: typeof ApiPublicHookTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,22 +169,84 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/json-formatter': {
+      id: '/json-formatter'
+      path: '/json-formatter'
+      fullPath: '/json-formatter'
+      preLoaderRoute: typeof JsonFormatterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sql-formatter': {
+      id: '/sql-formatter'
+      path: '/sql-formatter'
+      fullPath: '/sql-formatter'
+      preLoaderRoute: typeof SqlFormatterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/string-id-formatter': {
+      id: '/string-id-formatter'
+      path: '/string-id-formatter'
+      fullPath: '/string-id-formatter'
+      preLoaderRoute: typeof StringIdFormatterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/webhook-receiver': {
+      id: '/webhook-receiver'
+      path: '/webhook-receiver'
+      fullPath: '/webhook-receiver'
+      preLoaderRoute: typeof WebhookReceiverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hook/$token': {
+      id: '/api/public/hook/$token'
+      path: '/api/public/hook/$token'
+      fullPath: '/api/public/hook/$token'
+      preLoaderRoute: typeof ApiPublicHookTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  FaqRoute: FaqRoute,
+  JsonFormatterRoute: JsonFormatterRoute,
+  PrivacyRoute: PrivacyRoute,
+  SqlFormatterRoute: SqlFormatterRoute,
+  StringIdFormatterRoute: StringIdFormatterRoute,
+  TermsRoute: TermsRoute,
+  WebhookReceiverRoute: WebhookReceiverRoute,
+  ApiPublicHookTokenRoute: ApiPublicHookTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
