@@ -51,8 +51,9 @@ function expiresIn(iso: string) {
   const diff = new Date(iso).getTime() - Date.now();
   if (diff <= 0) return "expired";
   const h = Math.floor(diff / 3_600_000);
-  const m = Math.round((diff % 3_600_000) / 60_000);
-  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  const m = Math.floor((diff % 3_600_000) / 60_000);
+  return h > 0 ? `${h}h ${m}m` : `${Math.max(1, m)}m`;
+
 }
 
 function prettyBody(body: string) {
