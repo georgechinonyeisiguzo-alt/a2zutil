@@ -4,13 +4,13 @@ import { ContentSection } from "@/components/tools/ToolPage";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Use — devbench" },
+      { title: "Terms of Use — a2zutil.dev" },
       {
         name: "description",
-        content: "Terms covering acceptable use of the free devbench developer tools.",
+        content: "Terms covering acceptable use of the free a2zutil.dev developer tools.",
       },
-      { property: "og:title", content: "Terms of Use — devbench" },
-      { property: "og:description", content: "Acceptable use of the devbench developer tools." },
+      { property: "og:title", content: "Terms of Use — a2zutil.dev" },
+      { property: "og:description", content: "Acceptable use of the a2zutil.dev developer tools." },
       { property: "og:url", content: "/terms" },
       { property: "og:type", content: "article" },
     ],
@@ -33,7 +33,7 @@ function TermsPage() {
 
       <ContentSection title="Use of the tools">
         <p>
-          devbench is provided free of charge and as-is, without warranty of any kind. You are
+          a2zutil.dev is provided free of charge and as-is, without warranty of any kind. You are
           responsible for verifying any output before using it in production systems.
         </p>
       </ContentSection>

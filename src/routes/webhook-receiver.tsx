@@ -1,29 +1,47 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ChevronDown, Inbox, Loader2, RefreshCw, Trash2, Webhook } from "lucide-react";
+import {
+  Archive,
+  Download,
+  GitCompare,
+  Inbox,
+  Loader2,
+  RefreshCw,
+  Trash2,
+  Webhook,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/tools/CopyButton";
 import { JsonHighlight } from "@/components/tools/JsonHighlight";
+import { ContentSection, FaqSection, RelatedTools, ToolJsonLd } from "@/components/tools/ToolPage";
 import {
   clearWebhookInbox,
   createWebhookInbox,
+  downloadWebhookInbox,
   getWebhookInbox,
   type WebhookRequestRecord,
 } from "@/lib/webhook.functions";
+import { AdBanner, AdMobileAnchor, AdRailLayout, AdRectangle } from "@/components/ads/AdSlot";
+import { FEATURES } from "@/lib/feature-flags";
+import { cn } from "@/lib/utils";
+import { JSON_COMPARE_HANDOFF_KEY } from "@/lib/json-compare-handoff";
 
 export const Route = createFileRoute("/webhook-receiver")({
+  beforeLoad: () => {
+    if (!FEATURES.webhookReceiver) throw notFound();
+  },
   head: () => ({
     meta: [
-      { title: "Webhook Receiver — Test & Inspect Webhooks Live — devbench" },
+      { title: "Webhook Receiver — Test & Inspect Webhooks Live — a2zutil.dev" },
       {
         name: "description",
         content:
           "Get a temporary webhook URL instantly and watch incoming requests arrive live: method, headers, body and timestamp. No signup, sessions expire automatically.",
       },
-      { property: "og:title", content: "Webhook Receiver — devbench" },
+      { property: "og:title", content: "Webhook Receiver — a2zutil.dev" },
       {
         property: "og:description",
         content:
@@ -37,7 +55,7 @@ export const Route = createFileRoute("/webhook-receiver")({
   component: WebhookReceiverPage,
 });
 
-const STORAGE_KEY = "devbench.webhook.token";
+const STORAGE_KEY = "a2zutil.dev.webhook.token";
 
 function relativeTime(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -50,10 +68,12 @@ function relativeTime(iso: string) {
 function expiresIn(iso: string) {
   const diff = new Date(iso).getTime() - Date.now();
   if (diff <= 0) return "expired";
-  const h = Math.floor(diff / 3_600_000);
+  const d = Math.floor(diff / 86_400_000);
+  const h = Math.floor((diff % 86_400_000) / 3_600_000);
   const m = Math.floor((diff % 3_600_000) / 60_000);
-  return h > 0 ? `${h}h ${m}m` : `${Math.max(1, m)}m`;
-
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${Math.max(1, m)}m`;
 }
 
 function prettyBody(body: string) {
@@ -64,15 +84,24 @@ function prettyBody(body: string) {
   }
 }
 
+function queryToJson(query: string) {
+  const params: Record<string, string> = {};
+  for (const [key, value] of new URLSearchParams(query)) params[key] = value;
+  return JSON.stringify(params, null, 2);
+}
+
 function WebhookReceiverPage() {
   const [token, setToken] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const create = useServerFn(createWebhookInbox);
   const fetchInbox = useServerFn(getWebhookInbox);
   const clearInbox = useServerFn(clearWebhookInbox);
+  const downloadInbox = useServerFn(downloadWebhookInbox);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -85,6 +114,7 @@ function WebhookReceiverPage() {
       const result = await create();
       window.localStorage.setItem(STORAGE_KEY, result.token);
       setToken(result.token);
+      setSelectedId(null);
     } catch {
       toast.error("Could not start a session. Please try again.");
     } finally {
@@ -95,7 +125,10 @@ function WebhookReceiverPage() {
   const inbox = useQuery({
     queryKey: ["webhook-inbox", token],
     enabled: Boolean(token),
-    refetchInterval: 3000,
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      return data?.found && data.status === "active" ? 3000 : false;
+    },
     queryFn: () => fetchInbox({ data: { token: token! } }),
   });
 
@@ -106,179 +139,463 @@ function WebhookReceiverPage() {
     }
   }, [inbox.data]);
 
-  const url =
-    token && typeof window !== "undefined"
-      ? `${window.location.origin}/api/public/hook/${token}`
-      : "";
+  const url = token && typeof window !== "undefined" ? `${window.location.origin}/wh/${token}` : "";
 
+  const status = inbox.data && inbox.data.found ? inbox.data.status : null;
   const requests: WebhookRequestRecord[] =
     inbox.data && inbox.data.found ? inbox.data.requests : [];
 
+  // Default the reading pane to the newest request once, without hijacking
+  // the user's selection on later polls.
+  const newestId = requests[0]?.id ?? null;
+  useEffect(() => {
+    if (!selectedId && newestId) setSelectedId(newestId);
+  }, [newestId, selectedId]);
+
+  const selected = requests.find((r) => r.id === selectedId) ?? null;
+  const selectedBody = selected ? prettyBody(selected.body) : null;
+  // Body wins when it's valid JSON; otherwise fall back to query params
+  // (already always-valid JSON once non-empty, since we build that object ourselves).
+  const compareJson =
+    selected && selectedBody?.isJson
+      ? selected.body
+      : selected?.query
+        ? queryToJson(selected.query)
+        : null;
+
+  const handleCompareJson = () => {
+    if (!compareJson) return;
+    window.sessionStorage.setItem(JSON_COMPARE_HANDOFF_KEY, compareJson);
+    navigate({ to: "/json-compare" });
+  };
+
+  const handleDownload = async () => {
+    if (!token) return;
+    setDownloading(true);
+    try {
+      const result = await downloadInbox({ data: { token } });
+      const blob = new Blob([JSON.stringify(result.requests, null, 2)], {
+        type: "application/json",
+      });
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `webhook-${token}.json`;
+      link.click();
+      URL.revokeObjectURL(objectUrl);
+      await queryClient.invalidateQueries({ queryKey: ["webhook-inbox", token] });
+      toast.success("Downloaded — this inbox's data is now deleted from our servers");
+    } catch {
+      toast.error("Could not download. Please try again.");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-primary">
-            <Webhook className="size-5" />
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-bold sm:text-3xl">Webhook Receiver</h1>
-            <p className="text-sm text-muted-foreground">
-              A temporary endpoint for inspecting live webhook deliveries.
-            </p>
+    <AdRailLayout rails="single">
+      <AdMobileAnchor />
+      {/* Bottom padding reserves space for the fixed 320x50 mobile anchor so it never overlaps this section. */}
+      <div className={cn("mx-auto max-w-5xl px-4 py-10", FEATURES.adSlots && "pb-[66px] lg:pb-10")}>
+        <ToolJsonLd
+          name="Webhook Receiver"
+          description="Get a temporary webhook URL instantly and watch incoming requests arrive live: method, headers, body and timestamp. No signup, sessions expire automatically."
+        />
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-primary">
+              <Webhook className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-2xl font-bold sm:text-3xl">Webhook Receiver</h1>
+              <p className="text-sm text-muted-foreground">
+                A temporary endpoint for inspecting live webhook deliveries.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <section className="card-surface mt-6 p-5">
-        <h2 className="text-sm font-semibold">Getting started</h2>
-        <ol className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-          <li>1. Copy your unique URL below.</li>
-          <li>2. Paste it into any service&apos;s webhook configuration (Stripe, Flutterwave, GitHub, your own app).</li>
-          <li>3. Send a test event — it appears here within a few seconds.</li>
-        </ol>
+        {/* <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start"> */}
+        <div className="mt-6 grid grid-cols-1 gap-4">
+          <section className="card-surface p-5">
+            <h2 className="text-sm font-semibold">Getting started</h2>
+            <ol className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+              <li>1. Copy your unique URL below.</li>
+              <li>
+                2. Paste it into any service&apos;s webhook configuration (Stripe, GitHub, your own
+                app).
+              </li>
+              <li>3. Send a test event — it appears here within a few seconds.</li>
+            </ol>
 
-        {token ? (
-          <>
-            <div className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-              <code className="block overflow-x-auto rounded-md border border-border bg-background px-3 py-2.5 font-mono text-sm">
+            {token ? (
+              <>
+                <div className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
+                  <code className="block overflow-x-auto rounded-md border border-border bg-background px-3 py-2.5 font-mono text-sm">
+                    {url}
+                  </code>
+                  <CopyButton value={url} label="Copy URL" size="default" />
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      if (
+                        status === "active" &&
+                        requests.length > 0 &&
+                        !window.confirm(
+                          "This inbox is still active and has captured requests. Generate a new webhook URL anyway?",
+                        )
+                      ) {
+                        return;
+                      }
+                      startSession();
+                    }}
+                    disabled={creating}
+                  >
+                    {creating ? <Loader2 className="animate-spin" /> : <Webhook />}
+                    New webhook
+                  </Button>
+                </div>
+                {status === "active" || status === null ? (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Accepts GET, POST, PUT, PATCH and DELETE — up to 100 requests. This URL expires
+                    in{" "}
+                    <span className="text-foreground">
+                      {inbox.data?.found ? expiresIn(inbox.data.expiresAt) : "…"}
+                    </span>
+                    , after which it stops accepting requests.
+                  </p>
+                ) : (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    This URL no longer accepts requests
+                    {status === "archived"
+                      ? " — it has expired or reached its 100-request cap."
+                      : "."}
+                  </p>
+                )}
+              </>
+            ) : (
+              <Button className="mt-5" onClick={startSession} disabled={creating}>
+                {creating ? <Loader2 className="animate-spin" /> : <Webhook />}
+                Generate my webhook URL
+              </Button>
+            )}
+          </section>
+
+          {/* <AdRectangle className="mx-auto" /> */}
+        </div>
+
+        {status === "archived" ? (
+          <section className="card-surface mt-6 border-amber-500/30 bg-amber-500/5 p-5">
+            <div className="flex items-start gap-3">
+              <Archive className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-500" />
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold">This URL has expired</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Here&apos;s the data it captured before expiry ({requests.length} request
+                  {requests.length === 1 ? "" : "s"}). Downloading removes it from our servers
+                  permanently — you can only retrieve it once, and unclaimed data is purged 30 days
+                  after expiry.
+                </p>
+                <Button className="mt-3" size="sm" onClick={handleDownload} disabled={downloading}>
+                  {downloading ? <Loader2 className="animate-spin" /> : <Download />}
+                  Download JSON
+                </Button>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {status === "downloaded" ? (
+          <section className="card-surface mt-6 p-5">
+            <div className="flex items-start gap-3">
+              <Archive className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold">Already downloaded</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  This inbox&apos;s data was downloaded once and permanently deleted from our
+                  servers. It can&apos;t be retrieved again.
+                </p>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        <section className="mt-8" hidden={status === "downloaded"}>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <h2 className="min-w-0 truncate text-lg font-semibold">
+              Requests{" "}
+              <span className="font-mono text-sm text-muted-foreground">({requests.length})</span>
+            </h2>
+            <div className="flex shrink-0 gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => inbox.refetch()}
+                disabled={!token || inbox.isFetching}
+              >
+                <RefreshCw className={inbox.isFetching ? "animate-spin" : ""} /> Refresh
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!token || requests.length === 0 || status !== "active"}
+                onClick={async () => {
+                  if (!token) return;
+                  await clearInbox({ data: { token } });
+                  setSelectedId(null);
+                  await queryClient.invalidateQueries({ queryKey: ["webhook-inbox", token] });
+                  toast.success("History cleared");
+                }}
+              >
+                <Trash2 /> Clear
+              </Button>
+            </div>
+          </div>
+
+          {token && requests.length > 0 ? (
+            <div className="sticky top-20 z-10 mt-4 flex items-center gap-2 rounded-md border border-border bg-background/95 px-3 py-2 shadow-sm backdrop-blur">
+              <code className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
                 {url}
               </code>
-              <CopyButton value={url} label="Copy URL" size="default" />
+              <CopyButton value={url} label="Copy URL" />
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Accepts GET, POST, PUT, PATCH and DELETE. This session expires in{" "}
-              <span className="text-foreground">
-                {inbox.data?.found ? expiresIn(inbox.data.expiresAt) : "…"}
-              </span>
-              , after which the URL stops accepting requests.
+          ) : null}
+
+          {!token ? (
+            <p className="card-surface mt-4 p-8 text-center text-sm text-muted-foreground">
+              Generate a URL above to start listening.
             </p>
-          </>
-        ) : (
-          <Button className="mt-5" onClick={startSession} disabled={creating}>
-            {creating ? <Loader2 className="animate-spin" /> : <Webhook />}
-            Generate my webhook URL
-          </Button>
-        )}
-      </section>
+          ) : requests.length === 0 ? (
+            <div className="card-surface mt-4 p-10 text-center">
+              <Inbox className="mx-auto size-6 text-muted-foreground" />
+              <p className="mt-3 text-sm text-muted-foreground">
+                Waiting for the first request… this page checks every few seconds.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+              <div className="flex min-w-0 flex-col gap-4">
+                <ul className="card-surface max-h-[32rem] divide-y divide-border overflow-y-auto">
+                  {requests.map((req) => (
+                    <li key={req.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(req.id)}
+                        className={cn(
+                          "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2.5 text-left text-xs hover:bg-muted/50",
+                          selectedId === req.id && "bg-muted",
+                        )}
+                      >
+                        <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-primary">
+                          {req.method}
+                        </span>
+                        <span className="truncate font-mono text-muted-foreground">
+                          {req.query ? `${req.path}${req.query}` : req.path}
+                        </span>
+                        <span className="shrink-0 text-muted-foreground">
+                          {relativeTime(req.created_at)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-      <section className="mt-8">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-          <h2 className="min-w-0 truncate text-lg font-semibold">
-            Requests{" "}
-            <span className="font-mono text-sm text-muted-foreground">({requests.length})</span>
-          </h2>
-          <div className="flex shrink-0 gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => inbox.refetch()}
-              disabled={!token || inbox.isFetching}
-            >
-              <RefreshCw className={inbox.isFetching ? "animate-spin" : ""} /> Refresh
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={!token || requests.length === 0}
-              onClick={async () => {
-                if (!token) return;
-                await clearInbox({ data: { token } });
-                await queryClient.invalidateQueries({ queryKey: ["webhook-inbox", token] });
-                toast.success("History cleared");
-              }}
-            >
-              <Trash2 /> Clear
-            </Button>
-          </div>
-        </div>
-
-        {!token ? (
-          <p className="card-surface mt-4 p-8 text-center text-sm text-muted-foreground">
-            Generate a URL above to start listening.
-          </p>
-        ) : requests.length === 0 ? (
-          <div className="card-surface mt-4 p-10 text-center">
-            <Inbox className="mx-auto size-6 text-muted-foreground" />
-            <p className="mt-3 text-sm text-muted-foreground">
-              Waiting for the first request… this page checks every few seconds.
-            </p>
-          </div>
-        ) : (
-          <ul className="mt-4 space-y-3">
-            {requests.map((req) => {
-              const open = openId === req.id;
-              const body = prettyBody(req.body);
-              return (
-                <li key={req.id} className="card-surface overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(open ? null : req.id)}
-                    className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left hover:bg-muted/50"
-                  >
-                    <span className="flex min-w-0 items-center gap-3">
-                      <span className="shrink-0 rounded-md bg-muted px-2 py-1 font-mono text-xs text-primary">
-                        {req.method}
-                      </span>
-                      <span className="truncate font-mono text-sm text-muted-foreground">
-                        {req.query ? `${req.path}${req.query}` : req.path}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-                      {relativeTime(req.created_at)}
-                      <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
-                    </span>
-                  </button>
-
-                  {open ? (
-                    <div className="border-t border-border px-4 py-4">
+              <div className="card-surface min-w-0 p-5 lg:sticky lg:top-32">
+                {selected && selectedBody ? (
+                  <>
+                    <div className="flex flex-wrap items-start justify-between gap-2">
                       <p className="font-mono text-xs text-muted-foreground">
-                        {new Date(req.created_at).toLocaleString()}
-                        {req.source_ip ? ` · from ${req.source_ip}` : ""}
+                        {new Date(selected.created_at).toLocaleString()}
+                        {selected.source_ip ? ` · from ${selected.source_ip}` : ""}
                       </p>
+                      {FEATURES.jsonCompare ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={!compareJson}
+                          onClick={handleCompareJson}
+                          title={
+                            compareJson
+                              ? undefined
+                              : "Neither the body nor the query params are valid JSON"
+                          }
+                        >
+                          <GitCompare /> Compare JSON
+                        </Button>
+                      ) : null}
+                    </div>
 
-                      <div className="mt-4">
-                        <p className="text-xs font-semibold">Headers</p>
-                        <pre className="mt-2 max-h-56 overflow-auto rounded-md bg-background p-3 font-mono text-xs whitespace-pre-wrap break-words">
-                          <code>
-                            {Object.entries(req.headers)
-                              .map(([k, v]) => `${k}: ${v}`)
-                              .join("\n")}
-                          </code>
-                        </pre>
-                      </div>
-
+                    {selected.query ? (
                       <div className="mt-4">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-semibold">
-                            Body {body.isJson ? <span className="text-muted-foreground">(JSON)</span> : null}
-                          </p>
-                          <CopyButton value={req.body} label="Copy raw payload" />
+                          <p className="text-xs font-semibold">Query params</p>
+                          <CopyButton value={queryToJson(selected.query)} label="Copy as JSON" />
                         </div>
-                        <pre className="mt-2 max-h-96 overflow-auto rounded-md bg-background p-3 font-mono text-xs whitespace-pre-wrap break-words">
+                        <pre className="mt-2 max-h-56 overflow-auto rounded-md bg-background p-3 font-mono text-xs whitespace-pre-wrap break-words">
                           <code>
-                            {body.isJson ? (
-                              <JsonHighlight code={body.text} />
-                            ) : (
-                              body.text || "(empty body)"
-                            )}
+                            <JsonHighlight code={queryToJson(selected.query)} />
                           </code>
                         </pre>
                       </div>
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+                    ) : null}
 
-      <p className="mt-8 text-xs text-muted-foreground">
-        Requests sent to your temporary URL are stored so you can inspect them, then removed when the
-        session expires. Use test events only — never point a production webhook carrying real
-        customer data here. Authorization and cookie headers are redacted on arrival.
-      </p>
-    </div>
+                    <div className="mt-4">
+                      <p className="text-xs font-semibold">Headers</p>
+                      <pre className="mt-2 max-h-56 overflow-auto rounded-md bg-background p-3 font-mono text-xs whitespace-pre-wrap break-words">
+                        <code>
+                          {Object.entries(selected.headers)
+                            .map(([k, v]) => `${k}: ${v}`)
+                            .join("\n")}
+                        </code>
+                      </pre>
+                    </div>
+
+                    <div className="mt-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold">
+                          Body{" "}
+                          {selectedBody.isJson ? (
+                            <span className="text-muted-foreground">(JSON)</span>
+                          ) : null}
+                        </p>
+                        <CopyButton value={selected.body} label="Copy raw payload" />
+                      </div>
+                      <pre className="mt-2 max-h-96 overflow-auto rounded-md bg-background p-3 font-mono text-xs whitespace-pre-wrap break-words">
+                        <code>
+                          {selectedBody.isJson ? (
+                            <JsonHighlight code={selectedBody.text} />
+                          ) : (
+                            selectedBody.text || "(empty body)"
+                          )}
+                        </code>
+                      </pre>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex min-h-[200px] items-center justify-center text-center text-sm text-muted-foreground">
+                    Select a request from the list to inspect its headers and body.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <AdBanner maxWidthClassName="max-w-5xl" />
+
+        <p className="mt-8 text-xs text-muted-foreground">
+          Requests sent to your temporary URL are stored so you can inspect them. After 7 days (or
+          100 requests, whichever comes first) the URL stops accepting new requests, but captured
+          data stays available for one JSON download — which then deletes it immediately.
+          Undownloaded data is purged automatically 30 days after expiry. Use test events only —
+          never point a production webhook carrying real customer data here. Authorization and
+          cookie headers are redacted on arrival.
+        </p>
+      </div>
+
+      <ContentSection title="What is a webhook receiver?">
+        <p>
+          A webhook is how one service pushes data to another the moment something happens — a
+          payment clears, a commit lands, a form is submitted — instead of you having to poll for
+          it. The sending service needs a live URL to deliver that request to, which is a problem
+          when you&apos;re still building the handler or just want to see the raw payload before you
+          write any code against it.
+        </p>
+        <p>
+          A webhook receiver solves that by giving you a disposable, publicly reachable URL that
+          accepts any request and records exactly what arrived: method, headers, query string and
+          body, timestamped and ready to inspect. Point a provider&apos;s webhook config at it and
+          every delivery shows up here within a few seconds — no server, no tunneling tool, and no
+          code required on your end.
+        </p>
+      </ContentSection>
+
+      <ContentSection title="Why use this webhook receiver">
+        <p>
+          Unlike a purely client-side tool, capturing deliveries has to happen server-side —
+          there&apos;s no way to receive an HTTP request without something listening for it. That
+          data is treated as disposable: Authorization and cookie headers are redacted the moment a
+          request arrives, the URL stops accepting new deliveries after 7 days or 100 requests
+          (whichever comes first), and the captured data can be retrieved exactly once as a JSON
+          download, which deletes it immediately afterward. Anything never claimed is purged
+          automatically 30 days after expiry, so nothing lingers indefinitely.
+        </p>
+        <p>
+          There&apos;s no signup, no account, and no limit on how many URLs you generate. The
+          request list updates live as deliveries arrive, and a captured body or query string can be
+          sent straight into the JSON Compare tool to diff it against an expected payload without
+          retyping anything.
+        </p>
+      </ContentSection>
+
+      <AdBanner />
+
+      <ContentSection title="How to use it">
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            Press <strong>Generate my webhook URL</strong> above and copy it — it accepts GET, POST,
+            PUT, PATCH and DELETE.
+          </li>
+          <li>
+            Paste it into the sending service&apos;s webhook configuration (Stripe, GitHub, a
+            payment gateway, or your own app&apos;s outgoing HTTP client).
+          </li>
+          <li>
+            Trigger the event — a test payment, a test commit push, a test signup — and watch it
+            appear in the request list within a few seconds.
+          </li>
+          <li>
+            Select a request to inspect its query params, headers and body, or press{" "}
+            <strong>Compare JSON</strong> to diff its payload against an expected one.
+          </li>
+          <li>
+            Once you&apos;re done, press <strong>Download JSON</strong> on the archived URL to save
+            everything captured before it&apos;s deleted — useful as a fixture for local tests or
+            bug reports.
+          </li>
+        </ol>
+      </ContentSection>
+
+      <RelatedTools exclude="/webhook-receiver" />
+
+      <AdBanner />
+
+      <FaqSection
+        title="Webhook receiver FAQ"
+        items={[
+          {
+            q: "Is my data sent to a server?",
+            a: "Yes — receiving an HTTP request from an external service requires something listening for it, so captured requests are stored temporarily on the server rather than staying purely in your browser. Authorization and cookie headers are redacted the instant a request arrives.",
+          },
+          {
+            q: "How long does the URL stay active?",
+            a: "Up to 7 days or 100 captured requests, whichever comes first. After that it stops accepting new deliveries and moves to an archived state.",
+          },
+          {
+            q: "Can I still get my data after the URL expires?",
+            a: "Yes, once. An expired (archived) URL shows a Download JSON button that exports everything it captured and permanently deletes it from the server in the same action — it can't be downloaded a second time.",
+          },
+          {
+            q: "What happens to data nobody downloads?",
+            a: "It's purged automatically 30 days after the URL expires, whether or not anyone ever comes back for it.",
+          },
+          {
+            q: "How do Stripe, GitHub or payment-gateway webhooks show up here?",
+            a: "Stripe signs requests with a Stripe-Signature header; GitHub sends X-GitHub-Event and an X-Hub-Signature-256 HMAC. Payment gateways like Flutterwave or Paystack often post status as query parameters, a JSON body, or both — check both the Query params and Body sections of a captured request, since providers vary.",
+          },
+          {
+            q: "Can I compare a captured payload against what I expected?",
+            a: "Yes — select a request and press Compare JSON. It sends the body (or the query params if the body isn't JSON) to the JSON Compare tool so you can diff it against a fixture.",
+          },
+          {
+            q: "Is there a usage limit or cost?",
+            a: "No signup and no cost. You can generate as many webhook URLs as you like; each one is independently capped at 7 days / 100 requests.",
+          },
+        ]}
+      />
+
+      <AdBanner />
+    </AdRailLayout>
   );
 }

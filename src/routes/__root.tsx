@@ -14,7 +14,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "../components/site/Header";
 import { Footer } from "../components/site/Footer";
 import { Toaster } from "../components/ui/sonner";
-
+import { ADSENSE_CLIENT_ID } from "../components/ads/AdSlot";
+import { FEATURES } from "../lib/feature-flags";
 
 function NotFoundComponent() {
   return (
@@ -81,13 +82,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "devbench — Free Developer Tools" },
+      { title: "a2zutil.dev — Free Developer Tools" },
       {
         name: "description",
         content:
           "Free browser-based developer tools: JSON formatter, SQL formatter, string & ID utilities and a live webhook receiver. No signup.",
       },
-      { property: "og:site_name", content: "devbench" },
+      { property: "og:site_name", content: "a2zutil.dev" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -99,8 +100,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
+    scripts:
+      ADSENSE_CLIENT_ID && FEATURES.adSlots
+        ? [
+            {
+              attrs: {
+                async: true,
+                src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`,
+                crossOrigin: "anonymous",
+              },
+            },
+          ]
+        : [],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -139,4 +154,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-

@@ -4,16 +4,16 @@ import { ContentSection, RelatedTools } from "@/components/tools/ToolPage";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About devbench — Free Tools for Developers" },
+      { title: "About a2zutil.dev — Free Tools for Developers" },
       {
         name: "description",
         content:
-          "devbench is a free, no-signup collection of developer utilities that run in your browser: formatters, encoders and a live webhook receiver.",
+          "a2zutil.dev is a free, no-signup collection of developer utilities that run in your browser: formatters, encoders and a live webhook receiver.",
       },
-      { property: "og:title", content: "About devbench" },
+      { property: "og:title", content: "About a2zutil.dev" },
       {
         property: "og:description",
-        content: "Why devbench exists and how the tools handle your data.",
+        content: "Why a2zutil.dev exists and how the tools handle your data.",
       },
       { property: "og:url", content: "/about" },
       { property: "og:type", content: "article" },
@@ -28,7 +28,7 @@ function AboutPage() {
     <>
       <div className="border-b border-border">
         <div className="mx-auto max-w-3xl px-4 pt-12 pb-8">
-          <h1 className="text-3xl font-bold sm:text-4xl">About devbench</h1>
+          <h1 className="text-3xl font-bold sm:text-4xl">About a2zutil.dev</h1>
           <p className="mt-3 text-muted-foreground">
             A small, fast toolkit for the everyday jobs that interrupt development work.
           </p>
@@ -37,7 +37,7 @@ function AboutPage() {
 
       <ContentSection title="What this is">
         <p>
-          devbench collects the utilities developers reach for constantly — formatting a JSON
+          a2zutil.dev collects the utilities developers reach for constantly — formatting a JSON
           response, untangling a query, converting a string, watching a webhook land — into one
           uncluttered site that loads instantly and asks nothing of you.
         </p>
@@ -48,8 +48,11 @@ function AboutPage() {
 
       <ContentSection title="How your data is handled">
         <p>
-          The JSON, SQL and string tools run entirely in your browser using client-side JavaScript.
-          Your input is never transmitted, logged or stored anywhere.
+          Every tool except the webhook receiver — the JSON formatter, SQL formatter, string & ID
+          formatter, text transform tool and JSON ↔ CSV converter — runs entirely in your browser
+          using client-side JavaScript. Your input is never transmitted, logged or stored anywhere.
+          The BIN checker is a partial exception: it sends only the first 6-8 digits you enter to a
+          third-party lookup API, directly from your browser.
         </p>
         <p>
           The webhook receiver is different by necessity: it needs a real server to receive requests

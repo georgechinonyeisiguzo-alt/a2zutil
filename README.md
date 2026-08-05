@@ -92,7 +92,7 @@ Webhook Receiver page (/webhook-receiver)
 
 This page does not need to follow the marketing-content pattern above — treat it as an active working tool/session, not a landing page. Use your best judgment on UI/UX for this one. Functionally it should:
 
-Generate a unique, temporary URL per session that the user can copy and use as a webhook destination (e.g. point Stripe/Flutterwave/any service's webhook config at it).
+Generate a unique, temporary URL per session that the user can copy and use as a webhook destination (e.g. point Stripe/any service's webhook config at it).
 
 Display incoming requests in real time as they arrive — method, headers, body (pretty-printed if JSON), timestamp.
 

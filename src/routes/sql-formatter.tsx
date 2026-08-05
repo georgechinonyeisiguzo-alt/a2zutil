@@ -1,26 +1,26 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
+import { FEATURES } from "@/lib/feature-flags";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyButton } from "@/components/tools/CopyButton";
-import {
-  ContentSection,
-  FaqSection,
-  RelatedTools,
-  ToolHero,
-} from "@/components/tools/ToolPage";
+import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components/tools/ToolPage";
 import { formatSql, minifySql, type SqlCase } from "@/lib/sql-format";
+import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
 export const Route = createFileRoute("/sql-formatter")({
+  beforeLoad: () => {
+    if (!FEATURES.sqlFormatter) throw notFound();
+  },
   head: () => ({
     meta: [
-      { title: "SQL Formatter & Query Beautifier — devbench" },
+      { title: "SQL Formatter & Query Beautifier — a2zutil.dev" },
       {
         name: "description",
         content:
           "Free online SQL formatter: indent messy queries, choose uppercase or lowercase keywords, and minify SQL back to one line. Runs fully in your browser.",
       },
-      { property: "og:title", content: "SQL Formatter & Query Beautifier — devbench" },
+      { property: "og:title", content: "SQL Formatter & Query Beautifier — a2zutil.dev" },
       {
         property: "og:description",
         content:
@@ -44,7 +44,7 @@ function SqlFormatterPage() {
   const [indent, setIndent] = useState(2);
 
   return (
-    <>
+    <AdRailLayout>
       <ToolHero
         title="SQL Formatter"
         tagline="Paste a raw or minified query and get readable, indented SQL with clause-per-line layout and your choice of keyword casing. Works with common SQL dialects."
@@ -52,7 +52,9 @@ function SqlFormatterPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => setOutput(formatSql(input, { keywordCase, indent }))}>Format</Button>
+          <Button onClick={() => setOutput(formatSql(input, { keywordCase, indent }))}>
+            Format
+          </Button>
           <Button variant="secondary" onClick={() => setOutput(minifySql(input))}>
             Minify
           </Button>
@@ -115,6 +117,8 @@ function SqlFormatterPage() {
         </div>
       </section>
 
+      <AdBanner wide />
+
       <ContentSection title="What is SQL formatting?">
         <p>
           SQL formatting rewrites a query&apos;s whitespace so its structure becomes visible. Each
@@ -137,46 +141,82 @@ function SqlFormatterPage() {
 
       <ContentSection title="Why use this SQL formatter">
         <p>
-          It is fully client-side. Queries often contain table names, column names and literal values
-          that reveal a lot about a production system, so the safest formatter is one that never
-          transmits the query at all. Nothing you paste here leaves your browser.
+          It is fully client-side. Queries often contain table names, column names and literal
+          values that reveal a lot about a production system, so the safest formatter is one that
+          never transmits the query at all. Nothing you paste here leaves your browser.
         </p>
         <p>
-          It is dialect-agnostic by design. Rather than parsing to a specific dialect&apos;s grammar,
-          it works on a token level, so Postgres, MySQL, SQLite, SQL Server and BigQuery queries all
-          format sensibly — including quoted identifiers, comments and string literals, which are
-          left untouched.
+          It is dialect-agnostic by design. Rather than parsing to a specific dialect&apos;s
+          grammar, it works on a token level, so Postgres, MySQL, SQLite, SQL Server and BigQuery
+          queries all format sensibly — including quoted identifiers, comments and string literals,
+          which are left untouched.
         </p>
         <p>
           And it stays out of your way: no account, no query size cap, no ads crowding the editor.
         </p>
       </ContentSection>
 
+      <AdBanner />
+
       <ContentSection title="How to use it">
         <ol className="list-decimal space-y-2 pl-5">
           <li>Paste your SQL query into the left panel.</li>
           <li>Choose whether keywords should be uppercased, lowercased, or left as-is.</li>
           <li>Pick an indent width of two or four spaces.</li>
-          <li>Press <strong>Format</strong> to beautify, or <strong>Minify</strong> to collapse the query onto one line.</li>
-          <li>Press <strong>Copy</strong> to grab the result, or <strong>Clear</strong> to reset both panels.</li>
+          <li>
+            Press <strong>Format</strong> to beautify, or <strong>Minify</strong> to collapse the
+            query onto one line.
+          </li>
+          <li>
+            Press <strong>Copy</strong> to grab the result, or <strong>Clear</strong> to reset both
+            panels.
+          </li>
         </ol>
       </ContentSection>
 
       <RelatedTools exclude="/sql-formatter" />
 
+      <AdBanner />
+
       <FaqSection
         title="SQL formatter FAQ"
         items={[
-          { q: "Is my query sent to a server?", a: "No. Formatting happens locally in your browser, so table names, column names and literals never leave your device." },
-          { q: "Which SQL dialects are supported?", a: "The formatter is dialect-agnostic and works on tokens rather than a dialect grammar, so Postgres, MySQL, SQLite, SQL Server, Oracle and BigQuery queries all format well." },
-          { q: "Does formatting change what the query does?", a: "No. Only whitespace and, if you choose, keyword capitalisation change. String literals, quoted identifiers and comments are preserved verbatim." },
-          { q: "Can it format multiple statements at once?", a: "Yes. Statements separated by semicolons are each formatted and kept in order." },
-          { q: "Does it validate my SQL?", a: "No. It is a formatter, not a parser or linter — an invalid query will still be re-indented rather than rejected." },
-          { q: "What happens to my comments?", a: "Line comments starting with -- are preserved on their own line at the current indent level." },
-          { q: "Why are AND and OR indented under WHERE?", a: "Putting each boolean condition on its own indented line makes it obvious which conditions belong to the same clause, especially in long filters." },
-          { q: "Is there a size limit?", a: "No hard limit. Very large scripts are formatted in the browser, so extremely long input may take a moment." },
+          {
+            q: "Is my query sent to a server?",
+            a: "No. Formatting happens locally in your browser, so table names, column names and literals never leave your device.",
+          },
+          {
+            q: "Which SQL dialects are supported?",
+            a: "The formatter is dialect-agnostic and works on tokens rather than a dialect grammar, so Postgres, MySQL, SQLite, SQL Server, Oracle and BigQuery queries all format well.",
+          },
+          {
+            q: "Does formatting change what the query does?",
+            a: "No. Only whitespace and, if you choose, keyword capitalisation change. String literals, quoted identifiers and comments are preserved verbatim.",
+          },
+          {
+            q: "Can it format multiple statements at once?",
+            a: "Yes. Statements separated by semicolons are each formatted and kept in order.",
+          },
+          {
+            q: "Does it validate my SQL?",
+            a: "No. It is a formatter, not a parser or linter — an invalid query will still be re-indented rather than rejected.",
+          },
+          {
+            q: "What happens to my comments?",
+            a: "Line comments starting with -- are preserved on their own line at the current indent level.",
+          },
+          {
+            q: "Why are AND and OR indented under WHERE?",
+            a: "Putting each boolean condition on its own indented line makes it obvious which conditions belong to the same clause, especially in long filters.",
+          },
+          {
+            q: "Is there a size limit?",
+            a: "No hard limit. Very large scripts are formatted in the browser, so extremely long input may take a moment.",
+          },
         ]}
       />
-    </>
+
+      <AdBanner />
+    </AdRailLayout>
   );
 }

@@ -1,15 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { FEATURES } from "@/lib/feature-flags";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyButton } from "@/components/tools/CopyButton";
-import {
-  ContentSection,
-  FaqSection,
-  RelatedTools,
-  ToolHero,
-} from "@/components/tools/ToolPage";
+import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components/tools/ToolPage";
 import {
   base64Decode,
   base64Encode,
@@ -20,17 +16,21 @@ import {
   uuidV4,
   type CaseKey,
 } from "@/lib/string-tools";
+import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
 export const Route = createFileRoute("/string-id-formatter")({
+  beforeLoad: () => {
+    if (!FEATURES.stringIdFormatter) throw notFound();
+  },
   head: () => ({
     meta: [
-      { title: "String & ID Formatter — Case, Base64, URL, UUID — devbench" },
+      { title: "String & ID Formatter — Case, Base64, URL, UUID — a2zutil.dev" },
       {
         name: "description",
         content:
           "Convert between camelCase, snake_case, kebab-case and PascalCase, encode or decode Base64 and URLs, and generate UUID v4 identifiers — all in your browser.",
       },
-      { property: "og:title", content: "String & ID Formatter — devbench" },
+      { property: "og:title", content: "String & ID Formatter — a2zutil.dev" },
       {
         property: "og:description",
         content:
@@ -55,7 +55,7 @@ const modes: { key: Mode; label: string }[] = [
 
 function StringIdPage() {
   const [mode, setMode] = useState<Mode>("case");
-  const [input, setInput] = useState("hello devbench world");
+  const [input, setInput] = useState("hello a2zutil.dev world");
   const [direction, setDirection] = useState<"encode" | "decode">("encode");
   const [uuids, setUuids] = useState<string[]>([]);
   const [uuidCount, setUuidCount] = useState(1);
@@ -74,7 +74,10 @@ function StringIdPage() {
     if (!input) return { value: "", error: "" };
     try {
       if (mode === "base64")
-        return { value: direction === "encode" ? base64Encode(input) : base64Decode(input), error: "" };
+        return {
+          value: direction === "encode" ? base64Encode(input) : base64Decode(input),
+          error: "",
+        };
       if (mode === "url")
         return { value: direction === "encode" ? urlEncode(input) : urlDecode(input), error: "" };
       return { value: "", error: "" };
@@ -84,7 +87,7 @@ function StringIdPage() {
   }, [input, mode, direction]);
 
   return (
-    <>
+    <AdRailLayout>
       <ToolHero
         title="String & ID Formatter"
         tagline="One tool for the string chores: convert identifier casing, encode and decode Base64 and URL components, and generate UUID v4 values."
@@ -223,6 +226,8 @@ function StringIdPage() {
         )}
       </section>
 
+      <AdBanner wide />
+
       <ContentSection title="What is string and ID formatting?">
         <p>
           Every codebase carries naming conventions: JavaScript variables in camelCase, database
@@ -232,8 +237,8 @@ function StringIdPage() {
         </p>
         <p>
           Encoding is the neighbouring chore. Base64 turns arbitrary text or binary data into an
-          ASCII-safe string for headers, data URIs and tokens. Percent-encoding does the same job for
-          URL components so that spaces, ampersands and slashes survive being placed in a query
+          ASCII-safe string for headers, data URIs and tokens. Percent-encoding does the same job
+          for URL components so that spaces, ampersands and slashes survive being placed in a query
           string. Both are reversible, and both are easy to get subtly wrong by hand.
         </p>
         <p>
@@ -255,9 +260,12 @@ function StringIdPage() {
           producing mojibake.
         </p>
         <p>
-          UUIDs come from the platform&apos;s cryptographic random source, not <code>Math.random</code>.
+          UUIDs come from the platform&apos;s cryptographic random source, not{" "}
+          <code>Math.random</code>.
         </p>
       </ContentSection>
+
+      <AdBanner />
 
       <ContentSection title="How to use it">
         <ol className="list-decimal space-y-2 pl-5">
@@ -272,19 +280,47 @@ function StringIdPage() {
 
       <RelatedTools exclude="/string-id-formatter" />
 
+      <AdBanner />
+
       <FaqSection
         title="String & ID formatter FAQ"
         items={[
-          { q: "Is my text sent anywhere?", a: "No. Case conversion, encoding, decoding and UUID generation all run locally in your browser." },
-          { q: "Which case styles are supported?", a: "camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, Title Case, UPPERCASE and lowercase — all shown simultaneously." },
-          { q: "Does Base64 handle emoji and accents?", a: "Yes. Text is encoded as UTF-8 before Base64, so non-ASCII characters round-trip correctly." },
-          { q: "Why does my Base64 decode fail?", a: "Usually the string is truncated, has been URL-safe encoded with - and _ characters, or is missing padding. Check you copied the whole value." },
-          { q: "What is the difference between URL encoding a component and a whole URL?", a: "This tool percent-encodes a component, meaning characters like / and ? are escaped. That is what you want for a query-string value, not for an entire URL." },
-          { q: "Are the UUIDs safe to use as identifiers?", a: "Yes. They are version 4 UUIDs generated from your browser's cryptographic random number generator, so collisions are practically impossible." },
-          { q: "Can I generate several UUIDs at once?", a: "Yes — pick 1, 5, 10 or 25 and copy them individually or all at once." },
-          { q: "Does case conversion handle acronyms?", a: "Reasonably well: sequences like HTTPResponse split into HTTP and Response before conversion, though unusual acronym styles may need a manual touch-up." },
+          {
+            q: "Is my text sent anywhere?",
+            a: "No. Case conversion, encoding, decoding and UUID generation all run locally in your browser.",
+          },
+          {
+            q: "Which case styles are supported?",
+            a: "camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, Title Case, UPPERCASE and lowercase — all shown simultaneously.",
+          },
+          {
+            q: "Does Base64 handle emoji and accents?",
+            a: "Yes. Text is encoded as UTF-8 before Base64, so non-ASCII characters round-trip correctly.",
+          },
+          {
+            q: "Why does my Base64 decode fail?",
+            a: "Usually the string is truncated, has been URL-safe encoded with - and _ characters, or is missing padding. Check you copied the whole value.",
+          },
+          {
+            q: "What is the difference between URL encoding a component and a whole URL?",
+            a: "This tool percent-encodes a component, meaning characters like / and ? are escaped. That is what you want for a query-string value, not for an entire URL.",
+          },
+          {
+            q: "Are the UUIDs safe to use as identifiers?",
+            a: "Yes. They are version 4 UUIDs generated from your browser's cryptographic random number generator, so collisions are practically impossible.",
+          },
+          {
+            q: "Can I generate several UUIDs at once?",
+            a: "Yes — pick 1, 5, 10 or 25 and copy them individually or all at once.",
+          },
+          {
+            q: "Does case conversion handle acronyms?",
+            a: "Reasonably well: sequences like HTTPResponse split into HTTP and Response before conversion, though unusual acronym styles may need a manual touch-up.",
+          },
         ]}
       />
-    </>
+
+      <AdBanner />
+    </AdRailLayout>
   );
 }
