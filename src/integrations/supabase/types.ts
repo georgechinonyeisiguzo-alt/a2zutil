@@ -14,6 +14,104 @@ export type Database = {
   }
   public: {
     Tables: {
+      bin_lookup_cache: {
+        Row: {
+          bin: string
+          body: Json
+          created_at: string
+          status: number
+        }
+        Insert: {
+          bin: string
+          body: Json
+          created_at?: string
+          status: number
+        }
+        Update: {
+          bin?: string
+          body?: Json
+          created_at?: string
+          status?: number
+        }
+        Relationships: []
+      }
+      temp_email_messages: {
+        Row: {
+          attachments: Json
+          created_at: string
+          from_address: string
+          headers: Json
+          html_body: string | null
+          id: string
+          resend_email_id: string
+          subject: string
+          text_body: string | null
+          to_address: string
+          token: string
+        }
+        Insert: {
+          attachments?: Json
+          created_at?: string
+          from_address?: string
+          headers?: Json
+          html_body?: string | null
+          id?: string
+          resend_email_id: string
+          subject?: string
+          text_body?: string | null
+          to_address?: string
+          token: string
+        }
+        Update: {
+          attachments?: Json
+          created_at?: string
+          from_address?: string
+          headers?: Json
+          html_body?: string | null
+          id?: string
+          resend_email_id?: string
+          subject?: string
+          text_body?: string | null
+          to_address?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temp_email_messages_token_fkey"
+            columns: ["token"]
+            isOneToOne: false
+            referencedRelation: "temp_email_sessions"
+            referencedColumns: ["token"]
+          },
+        ]
+      }
+      temp_email_sessions: {
+        Row: {
+          created_at: string
+          downloaded_at: string | null
+          expires_at: string
+          id: string
+          message_count: number
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          downloaded_at?: string | null
+          expires_at?: string
+          id?: string
+          message_count?: number
+          token: string
+        }
+        Update: {
+          created_at?: string
+          downloaded_at?: string | null
+          expires_at?: string
+          id?: string
+          message_count?: number
+          token?: string
+        }
+        Relationships: []
+      }
       webhook_requests: {
         Row: {
           body: string
@@ -61,20 +159,26 @@ export type Database = {
       webhook_sessions: {
         Row: {
           created_at: string
+          downloaded_at: string | null
           expires_at: string
           id: string
+          request_count: number
           token: string
         }
         Insert: {
           created_at?: string
+          downloaded_at?: string | null
           expires_at?: string
           id?: string
+          request_count?: number
           token: string
         }
         Update: {
           created_at?: string
+          downloaded_at?: string | null
           expires_at?: string
           id?: string
+          request_count?: number
           token?: string
         }
         Relationships: []
@@ -84,7 +188,74 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      capture_email_message: {
+        Args: {
+          p_attachments: Json
+          p_from: string
+          p_headers: Json
+          p_html: string | null
+          p_resend_email_id: string
+          p_subject: string
+          p_text: string | null
+          p_to: string
+          p_token: string
+        }
+        Returns: string
+      }
+      capture_webhook_request: {
+        Args: {
+          p_body: string
+          p_headers: Json
+          p_method: string
+          p_path: string
+          p_query: string
+          p_source_ip: string | null
+          p_token: string
+        }
+        Returns: string
+      }
+      download_email_inbox: {
+        Args: { p_token: string }
+        Returns: {
+          attachments: Json
+          created_at: string
+          from_address: string
+          headers: Json
+          html_body: string | null
+          id: string
+          resend_email_id: string
+          subject: string
+          text_body: string | null
+          to_address: string
+          token: string
+        }[]
+      }
+      download_webhook_inbox: {
+        Args: { p_token: string }
+        Returns: {
+          body: string
+          created_at: string
+          headers: Json
+          id: string
+          method: string
+          path: string
+          query: string
+          source_ip: string | null
+          token: string
+        }[]
+      }
+      purge_stale_bin_lookup_cache: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      purge_stale_email_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      purge_stale_webhook_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

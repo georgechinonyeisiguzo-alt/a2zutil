@@ -1,27 +1,27 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
+import { FEATURES } from "@/lib/feature-flags";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyButton } from "@/components/tools/CopyButton";
 import { JsonHighlight } from "@/components/tools/JsonHighlight";
-import {
-  ContentSection,
-  FaqSection,
-  RelatedTools,
-  ToolHero,
-} from "@/components/tools/ToolPage";
+import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components/tools/ToolPage";
+import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
 export const Route = createFileRoute("/json-formatter")({
+  beforeLoad: () => {
+    if (!FEATURES.jsonFormatter) throw notFound();
+  },
   head: () => ({
     meta: [
-      { title: "JSON Formatter, Validator & Minifier — devbench" },
+      { title: "JSON Formatter, Validator & Minifier — a2zutil.dev" },
       {
         name: "description",
         content:
           "Free online JSON formatter: pretty-print, minify, validate with error positions, and escape or unescape JSON strings. Runs fully in your browser.",
       },
-      { property: "og:title", content: "JSON Formatter, Validator & Minifier — devbench" },
+      { property: "og:title", content: "JSON Formatter, Validator & Minifier — a2zutil.dev" },
       {
         property: "og:description",
         content:
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/json-formatter")({
   component: JsonFormatterPage,
 });
 
-const SAMPLE = '{"id":42,"name":"devbench","tags":["json","tools"],"active":true}';
+const SAMPLE = '{"id":42,"name":"a2zutil.dev","tags":["json","tools"],"active":true}';
 
 type Status = { kind: "idle" | "ok" | "error"; message?: string };
 
@@ -66,7 +66,8 @@ function JsonFormatterPage() {
     }
   };
 
-  const format = () => run(() => JSON.stringify(JSON.parse(input), null, indent), "Valid JSON — formatted");
+  const format = () =>
+    run(() => JSON.stringify(JSON.parse(input), null, indent), "Valid JSON — formatted");
   const minify = () => run(() => JSON.stringify(JSON.parse(input)), "Valid JSON — minified");
   const validate = () =>
     run(() => {
@@ -88,7 +89,7 @@ function JsonFormatterPage() {
   };
 
   return (
-    <>
+    <AdRailLayout>
       <ToolHero
         title="JSON Formatter & Validator"
         tagline="Paste raw or minified JSON to pretty-print it with syntax highlighting, minify it back down, validate it with the exact error location, or escape it as a string literal."
@@ -169,6 +170,8 @@ function JsonFormatterPage() {
         </div>
       </section>
 
+      <AdBanner wide />
+
       <ContentSection title="What is JSON formatting?">
         <p>
           JSON (JavaScript Object Notation) is the default data format for web APIs, config files
@@ -208,32 +211,70 @@ function JsonFormatterPage() {
         </p>
       </ContentSection>
 
+      <AdBanner />
+
       <ContentSection title="How to use it">
         <ol className="list-decimal space-y-2 pl-5">
           <li>Paste your raw or minified JSON into the input panel.</li>
           <li>Pick an indent width if you want something other than two spaces.</li>
-          <li>Press <strong>Format</strong> to pretty-print, or <strong>Minify</strong> to compact it.</li>
-          <li>Use <strong>Validate</strong> to check the document and see the exact error position if it fails.</li>
-          <li>Use <strong>Stringify</strong> or <strong>Unstringify</strong> to escape or unescape the JSON as a string literal.</li>
-          <li>Press <strong>Copy</strong> to put the result on your clipboard, or <strong>Clear</strong> to start over.</li>
+          <li>
+            Press <strong>Format</strong> to pretty-print, or <strong>Minify</strong> to compact it.
+          </li>
+          <li>
+            Use <strong>Validate</strong> to check the document and see the exact error position if
+            it fails.
+          </li>
+          <li>
+            Use <strong>Stringify</strong> or <strong>Unstringify</strong> to escape or unescape the
+            JSON as a string literal.
+          </li>
+          <li>
+            Press <strong>Copy</strong> to put the result on your clipboard, or{" "}
+            <strong>Clear</strong> to start over.
+          </li>
         </ol>
       </ContentSection>
 
       <RelatedTools exclude="/json-formatter" />
 
+      <AdBanner />
+
       <FaqSection
         title="JSON formatter FAQ"
         items={[
-          { q: "Is my JSON sent to a server?", a: "No. Parsing and formatting happen in your browser with the native JSON engine. The text never leaves your device." },
-          { q: "Why does my JSON fail to validate?", a: "The most common causes are single quotes instead of double quotes, trailing commas, unquoted keys, and comments — none of which are legal JSON. The error message shows the line and column where parsing stopped." },
-          { q: "What is the difference between minify and stringify?", a: "Minify removes whitespace but keeps the document as JSON. Stringify converts the whole document into a single escaped string value that can be embedded inside another JSON document." },
-          { q: "Can it handle very large files?", a: "Large documents work, but everything runs on the main thread of your browser, so multi-megabyte payloads may pause the page briefly while parsing." },
-          { q: "Does it support JSON5 or JSONC?", a: "Not currently. Comments and trailing commas are rejected because the tool uses the strict JSON specification." },
-          { q: "Does formatting change my data?", a: "No. Only whitespace changes. Key order is preserved and values are re-serialised exactly as parsed." },
-          { q: "Can I choose the indentation?", a: "Yes — two, four or eight spaces via the indent selector next to the action buttons." },
+          {
+            q: "Is my JSON sent to a server?",
+            a: "No. Parsing and formatting happen in your browser with the native JSON engine. The text never leaves your device.",
+          },
+          {
+            q: "Why does my JSON fail to validate?",
+            a: "The most common causes are single quotes instead of double quotes, trailing commas, unquoted keys, and comments — none of which are legal JSON. The error message shows the line and column where parsing stopped.",
+          },
+          {
+            q: "What is the difference between minify and stringify?",
+            a: "Minify removes whitespace but keeps the document as JSON. Stringify converts the whole document into a single escaped string value that can be embedded inside another JSON document.",
+          },
+          {
+            q: "Can it handle very large files?",
+            a: "Large documents work, but everything runs on the main thread of your browser, so multi-megabyte payloads may pause the page briefly while parsing.",
+          },
+          {
+            q: "Does it support JSON5 or JSONC?",
+            a: "Not currently. Comments and trailing commas are rejected because the tool uses the strict JSON specification.",
+          },
+          {
+            q: "Does formatting change my data?",
+            a: "No. Only whitespace changes. Key order is preserved and values are re-serialised exactly as parsed.",
+          },
+          {
+            q: "Can I choose the indentation?",
+            a: "Yes — two, four or eight spaces via the indent selector next to the action buttons.",
+          },
           { q: "Is there a usage limit?", a: "No. There is no limit, no account and no cost." },
         ]}
       />
-    </>
+
+      <AdBanner />
+    </AdRailLayout>
   );
 }

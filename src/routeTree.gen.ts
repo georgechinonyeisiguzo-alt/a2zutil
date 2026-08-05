@@ -11,14 +11,26 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as BinCheckerRouteImport } from './routes/bin-checker'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as JsonCompareRouteImport } from './routes/json-compare'
+import { Route as JsonCsvConverterRouteImport } from './routes/json-csv-converter'
 import { Route as JsonFormatterRouteImport } from './routes/json-formatter'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SqlFormatterRouteImport } from './routes/sql-formatter'
 import { Route as StringIdFormatterRouteImport } from './routes/string-id-formatter'
+import { Route as TempEmailRouteImport } from './routes/temp-email'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TextTransformRouteImport } from './routes/text-transform'
 import { Route as WebhookReceiverRouteImport } from './routes/webhook-receiver'
-import { Route as ApiPublicHookTokenRouteImport } from './routes/api/public/hook.$token'
+import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as WhTokenRouteImport } from './routes/wh.$token'
+import { Route as ApiBinLookupDigitsRouteImport } from './routes/api/bin-lookup/$digits'
+import { Route as ApiCronPurgeTempEmailsRouteImport } from './routes/api/cron/purge-temp-emails'
+import { Route as ApiCronPurgeWebhooksRouteImport } from './routes/api/cron/purge-webhooks'
+import { Route as ApiPublicMailInboundRouteImport } from './routes/api/public/mail-inbound'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,9 +42,24 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BinCheckerRoute = BinCheckerRouteImport.update({
+  id: '/bin-checker',
+  path: '/bin-checker',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JsonCompareRoute = JsonCompareRouteImport.update({
+  id: '/json-compare',
+  path: '/json-compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JsonCsvConverterRoute = JsonCsvConverterRouteImport.update({
+  id: '/json-csv-converter',
+  path: '/json-csv-converter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JsonFormatterRoute = JsonFormatterRouteImport.update({
@@ -45,6 +72,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SqlFormatterRoute = SqlFormatterRouteImport.update({
   id: '/sql-formatter',
   path: '/sql-formatter',
@@ -55,9 +87,19 @@ const StringIdFormatterRoute = StringIdFormatterRouteImport.update({
   path: '/string-id-formatter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TempEmailRoute = TempEmailRouteImport.update({
+  id: '/temp-email',
+  path: '/temp-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TextTransformRoute = TextTransformRouteImport.update({
+  id: '/text-transform',
+  path: '/text-transform',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WebhookReceiverRoute = WebhookReceiverRouteImport.update({
@@ -65,99 +107,213 @@ const WebhookReceiverRoute = WebhookReceiverRouteImport.update({
   path: '/webhook-receiver',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHookTokenRoute = ApiPublicHookTokenRouteImport.update({
-  id: '/api/public/hook/$token',
-  path: '/api/public/hook/$token',
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhTokenRoute = WhTokenRouteImport.update({
+  id: '/wh/$token',
+  path: '/wh/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBinLookupDigitsRoute = ApiBinLookupDigitsRouteImport.update({
+  id: '/api/bin-lookup/$digits',
+  path: '/api/bin-lookup/$digits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCronPurgeTempEmailsRoute = ApiCronPurgeTempEmailsRouteImport.update({
+  id: '/api/cron/purge-temp-emails',
+  path: '/api/cron/purge-temp-emails',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCronPurgeWebhooksRoute = ApiCronPurgeWebhooksRouteImport.update({
+  id: '/api/cron/purge-webhooks',
+  path: '/api/cron/purge-webhooks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMailInboundRoute = ApiPublicMailInboundRouteImport.update({
+  id: '/api/public/mail-inbound',
+  path: '/api/public/mail-inbound',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/bin-checker': typeof BinCheckerRoute
   '/faq': typeof FaqRoute
+  '/json-compare': typeof JsonCompareRoute
+  '/json-csv-converter': typeof JsonCsvConverterRoute
   '/json-formatter': typeof JsonFormatterRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sql-formatter': typeof SqlFormatterRoute
   '/string-id-formatter': typeof StringIdFormatterRoute
+  '/temp-email': typeof TempEmailRoute
   '/terms': typeof TermsRoute
+  '/text-transform': typeof TextTransformRoute
   '/webhook-receiver': typeof WebhookReceiverRoute
-  '/api/public/hook/$token': typeof ApiPublicHookTokenRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/wh/$token': typeof WhTokenRoute
+  '/blog/': typeof BlogIndexRoute
+  '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
+  '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
+  '/api/cron/purge-webhooks': typeof ApiCronPurgeWebhooksRoute
+  '/api/public/mail-inbound': typeof ApiPublicMailInboundRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/bin-checker': typeof BinCheckerRoute
   '/faq': typeof FaqRoute
+  '/json-compare': typeof JsonCompareRoute
+  '/json-csv-converter': typeof JsonCsvConverterRoute
   '/json-formatter': typeof JsonFormatterRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sql-formatter': typeof SqlFormatterRoute
   '/string-id-formatter': typeof StringIdFormatterRoute
+  '/temp-email': typeof TempEmailRoute
   '/terms': typeof TermsRoute
+  '/text-transform': typeof TextTransformRoute
   '/webhook-receiver': typeof WebhookReceiverRoute
-  '/api/public/hook/$token': typeof ApiPublicHookTokenRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/wh/$token': typeof WhTokenRoute
+  '/blog': typeof BlogIndexRoute
+  '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
+  '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
+  '/api/cron/purge-webhooks': typeof ApiCronPurgeWebhooksRoute
+  '/api/public/mail-inbound': typeof ApiPublicMailInboundRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/bin-checker': typeof BinCheckerRoute
   '/faq': typeof FaqRoute
+  '/json-compare': typeof JsonCompareRoute
+  '/json-csv-converter': typeof JsonCsvConverterRoute
   '/json-formatter': typeof JsonFormatterRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sql-formatter': typeof SqlFormatterRoute
   '/string-id-formatter': typeof StringIdFormatterRoute
+  '/temp-email': typeof TempEmailRoute
   '/terms': typeof TermsRoute
+  '/text-transform': typeof TextTransformRoute
   '/webhook-receiver': typeof WebhookReceiverRoute
-  '/api/public/hook/$token': typeof ApiPublicHookTokenRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/wh/$token': typeof WhTokenRoute
+  '/blog/': typeof BlogIndexRoute
+  '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
+  '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
+  '/api/cron/purge-webhooks': typeof ApiCronPurgeWebhooksRoute
+  '/api/public/mail-inbound': typeof ApiPublicMailInboundRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/bin-checker'
     | '/faq'
+    | '/json-compare'
+    | '/json-csv-converter'
     | '/json-formatter'
     | '/privacy'
+    | '/sitemap.xml'
     | '/sql-formatter'
     | '/string-id-formatter'
+    | '/temp-email'
     | '/terms'
+    | '/text-transform'
     | '/webhook-receiver'
-    | '/api/public/hook/$token'
+    | '/blog/$slug'
+    | '/wh/$token'
+    | '/blog/'
+    | '/api/bin-lookup/$digits'
+    | '/api/cron/purge-temp-emails'
+    | '/api/cron/purge-webhooks'
+    | '/api/public/mail-inbound'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/bin-checker'
     | '/faq'
+    | '/json-compare'
+    | '/json-csv-converter'
     | '/json-formatter'
     | '/privacy'
+    | '/sitemap.xml'
     | '/sql-formatter'
     | '/string-id-formatter'
+    | '/temp-email'
     | '/terms'
+    | '/text-transform'
     | '/webhook-receiver'
-    | '/api/public/hook/$token'
+    | '/blog/$slug'
+    | '/wh/$token'
+    | '/blog'
+    | '/api/bin-lookup/$digits'
+    | '/api/cron/purge-temp-emails'
+    | '/api/cron/purge-webhooks'
+    | '/api/public/mail-inbound'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/bin-checker'
     | '/faq'
+    | '/json-compare'
+    | '/json-csv-converter'
     | '/json-formatter'
     | '/privacy'
+    | '/sitemap.xml'
     | '/sql-formatter'
     | '/string-id-formatter'
+    | '/temp-email'
     | '/terms'
+    | '/text-transform'
     | '/webhook-receiver'
-    | '/api/public/hook/$token'
+    | '/blog/$slug'
+    | '/wh/$token'
+    | '/blog/'
+    | '/api/bin-lookup/$digits'
+    | '/api/cron/purge-temp-emails'
+    | '/api/cron/purge-webhooks'
+    | '/api/public/mail-inbound'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  BinCheckerRoute: typeof BinCheckerRoute
   FaqRoute: typeof FaqRoute
+  JsonCompareRoute: typeof JsonCompareRoute
+  JsonCsvConverterRoute: typeof JsonCsvConverterRoute
   JsonFormatterRoute: typeof JsonFormatterRoute
   PrivacyRoute: typeof PrivacyRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SqlFormatterRoute: typeof SqlFormatterRoute
   StringIdFormatterRoute: typeof StringIdFormatterRoute
+  TempEmailRoute: typeof TempEmailRoute
   TermsRoute: typeof TermsRoute
+  TextTransformRoute: typeof TextTransformRoute
   WebhookReceiverRoute: typeof WebhookReceiverRoute
-  ApiPublicHookTokenRoute: typeof ApiPublicHookTokenRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  WhTokenRoute: typeof WhTokenRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+  ApiBinLookupDigitsRoute: typeof ApiBinLookupDigitsRoute
+  ApiCronPurgeTempEmailsRoute: typeof ApiCronPurgeTempEmailsRoute
+  ApiCronPurgeWebhooksRoute: typeof ApiCronPurgeWebhooksRoute
+  ApiPublicMailInboundRoute: typeof ApiPublicMailInboundRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -176,11 +332,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bin-checker': {
+      id: '/bin-checker'
+      path: '/bin-checker'
+      fullPath: '/bin-checker'
+      preLoaderRoute: typeof BinCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/faq': {
       id: '/faq'
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/json-compare': {
+      id: '/json-compare'
+      path: '/json-compare'
+      fullPath: '/json-compare'
+      preLoaderRoute: typeof JsonCompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/json-csv-converter': {
+      id: '/json-csv-converter'
+      path: '/json-csv-converter'
+      fullPath: '/json-csv-converter'
+      preLoaderRoute: typeof JsonCsvConverterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/json-formatter': {
@@ -197,6 +374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sql-formatter': {
       id: '/sql-formatter'
       path: '/sql-formatter'
@@ -211,11 +395,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StringIdFormatterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/temp-email': {
+      id: '/temp-email'
+      path: '/temp-email'
+      fullPath: '/temp-email'
+      preLoaderRoute: typeof TempEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/text-transform': {
+      id: '/text-transform'
+      path: '/text-transform'
+      fullPath: '/text-transform'
+      preLoaderRoute: typeof TextTransformRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/webhook-receiver': {
@@ -225,11 +423,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebhookReceiverRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hook/$token': {
-      id: '/api/public/hook/$token'
-      path: '/api/public/hook/$token'
-      fullPath: '/api/public/hook/$token'
-      preLoaderRoute: typeof ApiPublicHookTokenRouteImport
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wh/$token': {
+      id: '/wh/$token'
+      path: '/wh/$token'
+      fullPath: '/wh/$token'
+      preLoaderRoute: typeof WhTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bin-lookup/$digits': {
+      id: '/api/bin-lookup/$digits'
+      path: '/api/bin-lookup/$digits'
+      fullPath: '/api/bin-lookup/$digits'
+      preLoaderRoute: typeof ApiBinLookupDigitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cron/purge-temp-emails': {
+      id: '/api/cron/purge-temp-emails'
+      path: '/api/cron/purge-temp-emails'
+      fullPath: '/api/cron/purge-temp-emails'
+      preLoaderRoute: typeof ApiCronPurgeTempEmailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cron/purge-webhooks': {
+      id: '/api/cron/purge-webhooks'
+      path: '/api/cron/purge-webhooks'
+      fullPath: '/api/cron/purge-webhooks'
+      preLoaderRoute: typeof ApiCronPurgeWebhooksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mail-inbound': {
+      id: '/api/public/mail-inbound'
+      path: '/api/public/mail-inbound'
+      fullPath: '/api/public/mail-inbound'
+      preLoaderRoute: typeof ApiPublicMailInboundRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -238,15 +478,37 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  BinCheckerRoute: BinCheckerRoute,
   FaqRoute: FaqRoute,
+  JsonCompareRoute: JsonCompareRoute,
+  JsonCsvConverterRoute: JsonCsvConverterRoute,
   JsonFormatterRoute: JsonFormatterRoute,
   PrivacyRoute: PrivacyRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SqlFormatterRoute: SqlFormatterRoute,
   StringIdFormatterRoute: StringIdFormatterRoute,
+  TempEmailRoute: TempEmailRoute,
   TermsRoute: TermsRoute,
+  TextTransformRoute: TextTransformRoute,
   WebhookReceiverRoute: WebhookReceiverRoute,
-  ApiPublicHookTokenRoute: ApiPublicHookTokenRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  WhTokenRoute: WhTokenRoute,
+  BlogIndexRoute: BlogIndexRoute,
+  ApiBinLookupDigitsRoute: ApiBinLookupDigitsRoute,
+  ApiCronPurgeTempEmailsRoute: ApiCronPurgeTempEmailsRoute,
+  ApiCronPurgeWebhooksRoute: ApiCronPurgeWebhooksRoute,
+  ApiPublicMailInboundRoute: ApiPublicMailInboundRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
