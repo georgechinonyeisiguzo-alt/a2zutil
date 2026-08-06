@@ -18,7 +18,7 @@ import {
 import { JsonHighlight } from "@/components/tools/JsonHighlight";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
-export const Route = createFileRoute("/json-compare")({
+export const Route = createFileRoute("/json/compare")({
   beforeLoad: () => {
     if (!FEATURES.jsonCompare) throw notFound();
   },
@@ -35,10 +35,10 @@ export const Route = createFileRoute("/json-compare")({
         property: "og:description",
         content: "Diff two JSON documents key by key, entirely in your browser. Free, no signup.",
       },
-      { property: "og:url", content: "/json-compare" },
+      { property: "og:url", content: "/json/compare" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/json-compare" }],
+    links: [{ rel: "canonical", href: "/json/compare" }],
   }),
   component: JsonComparePage,
 });
@@ -114,7 +114,7 @@ function DiffPane({ rows, side }: { rows: DiffLineRow[]; side: "left" | "right" 
                     : "text-transparent"
               }`}
             >
-              {cell.kind === "removed" ? "-" : cell.kind === "added" ? "+" : " "}
+              {cell.kind === "removed" ? "-" : cell.kind === "added" ? "+" : " "}
             </span>
             <span className="min-w-0">
               <JsonHighlight code={cell.text} />
@@ -379,7 +379,7 @@ function JsonComparePage() {
         </ol>
       </ContentSection>
 
-      <RelatedTools exclude="/json-compare" />
+      <RelatedTools exclude="/json" />
 
       <AdBanner />
 

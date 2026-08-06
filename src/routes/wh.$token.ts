@@ -5,6 +5,36 @@ import { logger } from "@/lib/logger";
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
+ * A GET with no query string and no body carries nothing to capture — it's
+ * almost always a human opening the URL in a browser, not a real delivery.
+ * Send them somewhere useful instead of logging a blank request against the
+ * inbox's 100-request cap.
+ */
+function bareGetPage(token: string, origin: string) {
+  const viewUrl = `${origin}/webhook?token=${token}`;
+  return new Response(
+    `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Webhook URL — a2zutil.dev</title>
+<meta name="robots" content="noindex">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 4rem auto; padding: 0 1.5rem; color: #1a1a1a; }
+  a { color: #2563eb; }
+  code { background: #f1f1f1; padding: 0.15em 0.4em; border-radius: 4px; }
+</style>
+</head>
+<body>
+<p>This is a webhook inbox URL (<code>${token}</code>). It's waiting to receive requests — point a service's webhook config at it, then come back here.</p>
+<p><a href="${viewUrl}">View this webhook's captured requests →</a></p>
+</body>
+</html>`,
+    { status: 200, headers: { "content-type": "text/html; charset=utf-8" } },
+  );
+}
+
+/**
  * Public webhook sink: any HTTP method sent to /wh/<uuid> is recorded
  * against that inbox. Callers are untrusted, so input is size-capped and
  * only ever stored — never executed or reflected.
@@ -25,14 +55,7 @@ async function capture(request: Request, token: string) {
     });
   }
 
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
   const url = new URL(request.url);
-  const headers: Record<string, string> = {};
-  request.headers.forEach((value, key) => {
-    const redacted = /^(cookie|authorization)$/i.test(key);
-    headers[key] = redacted ? "[redacted]" : value.slice(0, 2000);
-  });
 
   let body = "";
   try {
@@ -40,6 +63,18 @@ async function capture(request: Request, token: string) {
   } catch {
     body = "";
   }
+
+  if (request.method === "GET" && url.search === "" && body === "") {
+    return bareGetPage(token, url.origin);
+  }
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const headers: Record<string, string> = {};
+  request.headers.forEach((value, key) => {
+    const redacted = /^(cookie|authorization)$/i.test(key);
+    headers[key] = redacted ? "[redacted]" : value.slice(0, 2000);
+  });
 
   const { data: outcome, error } = await supabaseAdmin.rpc("capture_webhook_request", {
     p_token: token,

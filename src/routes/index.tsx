@@ -12,12 +12,9 @@ import {
   Clock,
   ArrowRight,
   ArrowLeft,
-  AlignLeft,
-  FileSpreadsheet,
   CreditCard,
   Mail,
   FormInput,
-  Diff,
   Plug,
   Search,
 } from "lucide-react";
@@ -58,10 +55,10 @@ export const Route = createFileRoute("/")({
 
 const allTools = [
   {
-    to: "/json-formatter",
+    to: "/json",
     icon: Braces,
-    name: "JSON Formatter",
-    desc: "Prettify, minify, validate, stringify and unescape JSON.",
+    name: "JSON Tools",
+    desc: "Format, minify and validate JSON, convert to/from CSV, and diff two documents.",
   },
   {
     to: "/sql-formatter",
@@ -70,28 +67,10 @@ const allTools = [
     desc: "Indent messy queries with uppercase or lowercase keywords.",
   },
   {
-    to: "/string-id-formatter",
+    to: "/textify",
     icon: Type,
-    name: "String & ID Formatter",
-    desc: "Case conversion, Base64, URL encoding and UUID v4 generation.",
-  },
-  {
-    to: "/text-transform",
-    icon: AlignLeft,
-    name: "Text Transform",
-    desc: "Lines to a delimited list and back, with trim, dedupe and sort.",
-  },
-  {
-    to: "/json-csv-converter",
-    icon: FileSpreadsheet,
-    name: "JSON ↔ CSV Converter",
-    desc: "Convert a JSON array of objects to CSV, or a CSV file back to JSON.",
-  },
-  {
-    to: "/json-compare",
-    icon: Diff,
-    name: "JSON Compare",
-    desc: "Diff two JSON documents and see every added, removed and changed value.",
+    name: "Textify",
+    desc: "Case conversion, Base64, URL encoding, UUID v4 generation, and list/line transforms.",
   },
   {
     to: "/bin-checker",
@@ -106,7 +85,7 @@ const allTools = [
     desc: "Get a disposable address and watch incoming mail arrive live.",
   },
   {
-    to: "/webhook-receiver",
+    to: "/webhook",
     icon: Webhook,
     name: "Webhook",
     desc: "Get a temporary URL and inspect incoming requests live.",
@@ -242,17 +221,17 @@ function Home() {
             Webhook, with new additions shipping regularly.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            {isRouteEnabled("/json-formatter") ? (
+            {isRouteEnabled("/json") ? (
               <Link
-                to="/json-formatter"
+                to="/json"
                 className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
               >
-                Open JSON Formatter <ArrowRight className="size-4" />
+                Open JSON Tools <ArrowRight className="size-4" />
               </Link>
             ) : null}
-            {isRouteEnabled("/webhook-receiver") ? (
+            {isRouteEnabled("/webhook") ? (
               <Link
-                to="/webhook-receiver"
+                to="/webhook"
                 className="inline-flex h-10 items-center rounded-md border border-border bg-surface px-5 text-sm font-medium transition-colors hover:border-primary"
               >
                 Test a webhook
