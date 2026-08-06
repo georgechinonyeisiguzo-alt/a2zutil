@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ContentSection } from "@/components/tools/ToolPage";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "Terms of Use — a2zutil.dev" },
       {
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/terms")({
       { property: "og:url", content: "/terms" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/terms" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/terms` }],
   }),
   component: TermsPage,
 });

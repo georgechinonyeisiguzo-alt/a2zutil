@@ -21,7 +21,7 @@ export const Route = createFileRoute("/temp-email")({
   beforeLoad: () => {
     if (!FEATURES.tempEmail) throw notFound();
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "Temporary Email Address — Disposable Inbox — a2zutil.dev" },
       {
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/temp-email")({
       { property: "og:url", content: "/temp-email" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/temp-email" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/temp-email` }],
   }),
   component: TempEmailPage,
 });

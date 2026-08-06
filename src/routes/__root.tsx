@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { createIsomorphicFn } from "@tanstack/react-start";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -78,7 +79,18 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+// Absolute site origin for canonical tags. SSR reads it from the incoming
+// request (correct for both prod and preview deployments); client-side
+// reruns (soft navigation) reuse the same page's origin.
+const getOrigin = createIsomorphicFn()
+  .server(async () => {
+    const { getRequestUrl } = await import("@tanstack/react-start/server");
+    return getRequestUrl().origin;
+  })
+  .client(() => window.location.origin);
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: async () => ({ origin: await getOrigin() }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },

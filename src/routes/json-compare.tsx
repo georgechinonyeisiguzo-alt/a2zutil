@@ -22,7 +22,7 @@ export const Route = createFileRoute("/json-compare")({
   beforeLoad: () => {
     if (!FEATURES.jsonCompare) throw notFound();
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "JSON Compare / Diff Tool — a2zutil.dev" },
       {
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/json-compare")({
       { property: "og:url", content: "/json-compare" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/json-compare" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/json-compare` }],
   }),
   component: JsonComparePage,
 });

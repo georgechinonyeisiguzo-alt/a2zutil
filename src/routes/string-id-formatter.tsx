@@ -22,7 +22,7 @@ export const Route = createFileRoute("/string-id-formatter")({
   beforeLoad: () => {
     if (!FEATURES.stringIdFormatter) throw notFound();
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "String & ID Formatter — Case, Base64, URL, UUID — a2zutil.dev" },
       {
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/string-id-formatter")({
       { property: "og:url", content: "/string-id-formatter" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/string-id-formatter" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/string-id-formatter` }],
   }),
   component: StringIdPage,
 });

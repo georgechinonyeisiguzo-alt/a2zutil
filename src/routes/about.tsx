@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ContentSection, RelatedTools } from "@/components/tools/ToolPage";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "About a2zutil.dev — Free Tools for Developers" },
       {
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/about")({
       { property: "og:url", content: "/about" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/about" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/about` }],
   }),
   component: AboutPage,
 });

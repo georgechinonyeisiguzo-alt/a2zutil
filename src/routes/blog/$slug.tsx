@@ -13,7 +13,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const { icon: _icon, ...serializablePost } = post;
     return serializablePost;
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, match }) => ({
     meta: loaderData
       ? [
           { title: `${loaderData.title} — a2zutil.dev Blog` },
@@ -24,7 +24,9 @@ export const Route = createFileRoute("/blog/$slug")({
           { property: "og:type", content: "article" },
         ]
       : [],
-    links: loaderData ? [{ rel: "canonical", href: `/blog/${loaderData.slug}` }] : [],
+    links: loaderData
+      ? [{ rel: "canonical", href: `${match.context.origin}/blog/${loaderData.slug}` }]
+      : [],
   }),
   component: BlogPostPage,
 });
