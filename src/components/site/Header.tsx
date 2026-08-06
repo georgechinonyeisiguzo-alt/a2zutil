@@ -10,18 +10,15 @@ import {
 import { isRouteEnabled } from "@/lib/feature-flags";
 
 const allPrimaryLinks = [
-  { to: "/json-formatter", label: "JSON" },
+  { to: "/json", label: "JSON" },
+  { to: "/textify", label: "Textify" },
   { to: "/temp-email", label: "Temp Email" },
   { to: "/bin-checker", label: "BIN Checker" },
-  { to: "/webhook-receiver", label: "Webhook" },
+  { to: "/webhook", label: "Webhook" },
 ] as const;
 
 const allMoreLinks = [
   { to: "/sql-formatter", label: "SQL" },
-  { to: "/string-id-formatter", label: "String & ID" },
-  { to: "/text-transform", label: "Text Transform" },
-  { to: "/json-csv-converter", label: "JSON ↔ CSV" },
-  { to: "/json-compare", label: "JSON Compare" },
   { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
 ] as const;

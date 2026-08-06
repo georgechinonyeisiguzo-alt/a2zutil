@@ -8,7 +8,7 @@ import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components
 import { csvToJson, jsonToCsv } from "@/lib/json-csv";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
-export const Route = createFileRoute("/json-csv-converter")({
+export const Route = createFileRoute("/json/csv")({
   beforeLoad: () => {
     if (!FEATURES.jsonCsvConverter) throw notFound();
   },
@@ -25,10 +25,10 @@ export const Route = createFileRoute("/json-csv-converter")({
         property: "og:description",
         content: "Convert between JSON arrays of objects and CSV, client-side, free.",
       },
-      { property: "og:url", content: "/json-csv-converter" },
+      { property: "og:url", content: "/json/csv" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: `${match.context.origin}/json-csv-converter` }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/json/csv` }],
   }),
   component: JsonCsvPage,
 });
@@ -201,7 +201,7 @@ function JsonCsvPage() {
         </ol>
       </ContentSection>
 
-      <RelatedTools exclude="/json-csv-converter" />
+      <RelatedTools exclude="/json" />
 
       <AdBanner />
 

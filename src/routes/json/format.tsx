@@ -9,7 +9,7 @@ import { JsonHighlight } from "@/components/tools/JsonHighlight";
 import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components/tools/ToolPage";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
-export const Route = createFileRoute("/json-formatter")({
+export const Route = createFileRoute("/json/format")({
   beforeLoad: () => {
     if (!FEATURES.jsonFormatter) throw notFound();
   },
@@ -27,10 +27,10 @@ export const Route = createFileRoute("/json-formatter")({
         content:
           "Pretty-print, minify, validate and escape JSON entirely in your browser. Free, no signup.",
       },
-      { property: "og:url", content: "/json-formatter" },
+      { property: "og:url", content: "/json/format" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: `${match.context.origin}/json-formatter` }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/json/format` }],
   }),
   component: JsonFormatterPage,
 });
@@ -97,7 +97,7 @@ function JsonFormatterPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={format}>Format</Button>
+          <Button onClick={format}>Beautify</Button>
           <Button variant="secondary" onClick={minify}>
             Minify
           </Button>
@@ -248,7 +248,8 @@ function JsonFormatterPage() {
           <li>Paste your raw or minified JSON into the input panel.</li>
           <li>Pick an indent width if you want something other than two spaces.</li>
           <li>
-            Press <strong>Format</strong> to pretty-print, or <strong>Minify</strong> to compact it.
+            Press <strong>Beautify</strong> to pretty-print, or <strong>Minify</strong> to compact
+            it.
           </li>
           <li>
             Use <strong>Validate</strong> to check the document and see the exact error position if
@@ -265,7 +266,7 @@ function JsonFormatterPage() {
         </ol>
       </ContentSection>
 
-      <RelatedTools exclude="/json-formatter" />
+      <RelatedTools exclude="/json" />
 
       <AdBanner />
 

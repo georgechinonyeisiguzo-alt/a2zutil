@@ -2,15 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { isRouteEnabled } from "@/lib/feature-flags";
 
 const allTools = [
-  { to: "/json-formatter", label: "JSON Formatter" },
+  { to: "/json", label: "JSON Tools" },
   { to: "/sql-formatter", label: "SQL Formatter" },
-  { to: "/string-id-formatter", label: "String & ID Formatter" },
-  { to: "/text-transform", label: "Text Transform" },
-  { to: "/json-csv-converter", label: "JSON ↔ CSV Converter" },
-  { to: "/json-compare", label: "JSON Compare" },
+  { to: "/textify", label: "Textify" },
   { to: "/bin-checker", label: "BIN Checker" },
   { to: "/temp-email", label: "Temporary Email" },
-  { to: "/webhook-receiver", label: "Webhook" },
+  { to: "/webhook", label: "Webhook" },
 ] as const;
 
 const tools = allTools.filter((t) => isRouteEnabled(t.to));

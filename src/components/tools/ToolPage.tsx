@@ -126,9 +126,9 @@ export function FaqSection({
 
 const allTools = [
   {
-    to: "/json-formatter",
-    label: "JSON Formatter",
-    desc: "Format, minify, validate and escape JSON.",
+    to: "/json",
+    label: "JSON Tools",
+    desc: "Format, minify and validate, convert to/from CSV, and diff JSON — in one tabbed page.",
   },
   {
     to: "/sql-formatter",
@@ -136,24 +136,9 @@ const allTools = [
     desc: "Indent queries with keyword casing options.",
   },
   {
-    to: "/string-id-formatter",
-    label: "String & ID Formatter",
-    desc: "Case conversion, Base64, URL encoding, UUIDs.",
-  },
-  {
-    to: "/text-transform",
-    label: "Text Transform",
-    desc: "Lines to delimited list and back, with trim, dedupe and sort.",
-  },
-  {
-    to: "/json-csv-converter",
-    label: "JSON ↔ CSV Converter",
-    desc: "Convert a JSON array of objects to CSV, or back.",
-  },
-  {
-    to: "/json-compare",
-    label: "JSON Compare",
-    desc: "Diff two JSON documents, path by path.",
+    to: "/textify",
+    label: "Textify",
+    desc: "Case conversion, Base64, URL encoding, UUIDs, and list/line transforms.",
   },
   {
     to: "/bin-checker",
@@ -165,7 +150,7 @@ const allTools = [
     label: "Temporary Email",
     desc: "A disposable inbox for live-testing incoming mail.",
   },
-  { to: "/webhook-receiver", label: "Webhook", desc: "Inspect live webhook deliveries." },
+  { to: "/webhook", label: "Webhook", desc: "Inspect live webhook deliveries." },
 ] as const;
 
 export function RelatedTools({ exclude }: { exclude?: string }) {
