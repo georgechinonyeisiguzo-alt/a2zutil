@@ -62,7 +62,7 @@ function AboutPage() {
 
       <ContentSection title="What is next">
         <p>
-          Stay tuned
+          Stay tuned.
         </p>
       </ContentSection>
 
