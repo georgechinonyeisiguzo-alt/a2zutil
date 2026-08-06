@@ -256,8 +256,8 @@ function StringIdPage() {
           <p>
             Encoding is the neighbouring chore. Base64 turns arbitrary text or binary data into an
             ASCII-safe string for headers, data URIs and tokens. Percent-encoding does the same job
-            for URL components so that spaces, ampersands and slashes survive being placed in a query
-            string. Both are reversible, and both are easy to get subtly wrong by hand.
+            for URL components so that spaces, ampersands and slashes survive being placed in a
+            query string. Both are reversible, and both are easy to get subtly wrong by hand.
           </p>
           <p>
             UUID v4 generation rounds it out: a 122-bit random identifier you can drop into a test
@@ -272,10 +272,10 @@ function StringIdPage() {
             habit. This one has no backend to post to.
           </p>
           <p>
-            Case conversion shows every variant at once instead of making you pick a target first, so
-            you can copy whichever one you actually needed — useful when you're not sure yet whether
-            the target system wants <code>userId</code> or <code>userID</code> for an acronym, and
-            would rather see both than guess.
+            Case conversion shows every variant at once instead of making you pick a target first,
+            so you can copy whichever one you actually needed — useful when you're not sure yet
+            whether the target system wants <code>userId</code> or <code>userID</code> for an
+            acronym, and would rather see both than guess.
           </p>
           <p>
             Encoding uses the browser&apos;s own UTF-8-aware APIs, which means emoji and non-Latin
@@ -285,36 +285,37 @@ function StringIdPage() {
           <p>
             UUIDs come from the platform&apos;s cryptographic random source, not{" "}
             <code>Math.random</code>, which matters if the identifier will ever be used as anything
-            more sensitive than a display label — <code>Math.random</code>-derived IDs are predictable
-            enough to be guessed, which a CSPRNG-backed UUID v4 is specifically designed not to be.
+            more sensitive than a display label — <code>Math.random</code>-derived IDs are
+            predictable enough to be guessed, which a CSPRNG-backed UUID v4 is specifically designed
+            not to be.
           </p>
         </ContentSection>
 
         <ContentSection title="Base64 and URL encoding gotchas">
           <p>
-            There are two Base64 alphabets in common use, and mixing them up is the most common decode
-            failure: standard Base64 uses <code>+</code> and <code>/</code>, while the URL-safe
-            variant replaces those with <code>-</code> and <code>_</code> so the string survives being
-            placed directly in a URL without further encoding. A string generated as URL-safe Base64
-            will fail to decode against a standard-Base64 decoder, and vice versa — if a decode is
-            failing on an otherwise-correct-looking string, checking which variant produced it is the
-            first thing to try.
+            There are two Base64 alphabets in common use, and mixing them up is the most common
+            decode failure: standard Base64 uses <code>+</code> and <code>/</code>, while the
+            URL-safe variant replaces those with <code>-</code> and <code>_</code> so the string
+            survives being placed directly in a URL without further encoding. A string generated as
+            URL-safe Base64 will fail to decode against a standard-Base64 decoder, and vice versa —
+            if a decode is failing on an otherwise-correct-looking string, checking which variant
+            produced it is the first thing to try.
           </p>
           <p>
             Padding is the other frequent culprit: standard Base64 pads its output with trailing{" "}
             <code>=</code> characters to a multiple of 4, and some systems (JWTs, some URL-safe
             contexts) strip that padding before transmitting it. A decoder that insists on padding
-            will reject an otherwise-valid unpadded string, which looks like corruption but is really
-            just a missing <code>=</code> or two.
+            will reject an otherwise-valid unpadded string, which looks like corruption but is
+            really just a missing <code>=</code> or two.
           </p>
           <p>
             For URL encoding, <code>encodeURIComponent</code> and the older <code>encodeURI</code>{" "}
             disagree on which characters they touch — <code>encodeURIComponent</code> escapes{" "}
             <code>&amp;</code>, <code>=</code> and <code>?</code> because it assumes you&apos;re
             encoding a single value that will be placed inside a query string, while{" "}
-            <code>encodeURI</code> leaves those alone because it assumes you&apos;re encoding a whole
-            URL that already contains them structurally. Encoding a query parameter value with the
-            wrong one either double-encodes it or leaves characters that break the query string.
+            <code>encodeURI</code> leaves those alone because it assumes you&apos;re encoding a
+            whole URL that already contains them structurally. Encoding a query parameter value with
+            the wrong one either double-encodes it or leaves characters that break the query string.
           </p>
         </ContentSection>
 

@@ -240,16 +240,16 @@ function JsonFormatterPage() {
         <ContentSection title="What is JSON formatting?">
           <p>
             JSON (JavaScript Object Notation) is the default data format for web APIs, config files
-            and logs. Machines happily read it as one long line, but people cannot. JSON formatting —
-            also called pretty-printing or beautifying — re-indents that single line into a nested,
-            readable structure so you can see which keys belong to which objects and where an array
-            begins and ends.
+            and logs. Machines happily read it as one long line, but people cannot. JSON formatting
+            — also called pretty-printing or beautifying — re-indents that single line into a
+            nested, readable structure so you can see which keys belong to which objects and where
+            an array begins and ends.
           </p>
           <p>
-            Formatting also acts as a validation step. A formatter has to parse the document before it
-            can re-print it, so an unterminated string, a trailing comma or a missing brace surfaces
-            immediately with the position where the parser gave up. That is usually faster than
-            hunting for the problem by eye.
+            Formatting also acts as a validation step. A formatter has to parse the document before
+            it can re-print it, so an unterminated string, a trailing comma or a missing brace
+            surfaces immediately with the position where the parser gave up. That is usually faster
+            than hunting for the problem by eye.
           </p>
           <p>
             Minifying is the reverse operation: every optional space and newline is stripped so the
@@ -266,13 +266,13 @@ function JsonFormatterPage() {
             IDs — something you should never do on a site that posts your input to a server.
           </p>
           <p>
-            It is also fast and free with no request limits, no account, and no interstitial ads over
-            the editor. The tool area is deliberately kept clean; explanatory content lives below it,
-            out of your way.
+            It is also fast and free with no request limits, no account, and no interstitial ads
+            over the editor. The tool area is deliberately kept clean; explanatory content lives
+            below it, out of your way.
           </p>
           <p>
-            Beyond pretty-printing, you get minify, validate with line and column reporting, and both
-            directions of string escaping in a single page, so you rarely need a second tab.
+            Beyond pretty-printing, you get minify, validate with line and column reporting, and
+            both directions of string escaping in a single page, so you rarely need a second tab.
           </p>
         </ContentSection>
 
@@ -280,26 +280,25 @@ function JsonFormatterPage() {
           <p>
             A trailing comma after the last item in an object or array — easy to leave behind after
             deleting a field — is valid in JavaScript object literals but not in strict JSON, and is
-            one of the most common validation failures for hand-edited config files. Unquoted keys and
-            single-quoted strings are the other frequent source: a payload copy-pasted out of
+            one of the most common validation failures for hand-edited config files. Unquoted keys
+            and single-quoted strings are the other frequent source: a payload copy-pasted out of
             JavaScript source code — an object literal rather than a JSON document — fails strict
-            validation for exactly this reason. <strong>Beautify</strong> and <strong>Minify</strong>{" "}
-            now repair all three automatically: unquoted or single-quoted keys get double-quoted,
-            single-quoted string values are re-quoted, trailing commas are dropped, {"//"} and{" "}
-            {"/* */"} comments are stripped, and Python/JS-style{" "}
+            validation for exactly this reason. <strong>Beautify</strong> and{" "}
+            <strong>Minify</strong> now repair all three automatically: unquoted or single-quoted
+            keys get double-quoted, single-quoted string values are re-quoted, trailing commas are
+            dropped, {"//"} and {"/* */"} comments are stripped, and Python/JS-style{" "}
             <code>True</code>/<code>False</code>/<code>None</code>/<code>undefined</code> are mapped
-            to their JSON equivalents — so something like{" "}
-            <code>{"{email:george@mail.com}"}</code> becomes{" "}
-            <code>{'{"email":"george@mail.com"}'}</code> without manual cleanup.{" "}
-            <strong>Validate</strong> still reports strict-JSON errors with the exact position, since
-            its job is to tell you whether input is standards-compliant.
+            to their JSON equivalents — so something like <code>{"{email:george@mail.com}"}</code>{" "}
+            becomes <code>{'{"email":"george@mail.com"}'}</code> without manual cleanup.{" "}
+            <strong>Validate</strong> still reports strict-JSON errors with the exact position,
+            since its job is to tell you whether input is standards-compliant.
           </p>
           <p>
             Duplicate keys are a quieter issue because they don&apos;t fail validation at all — the
             JSON spec doesn&apos;t forbid them, and most parsers, including the browser&apos;s,
-            silently keep the last occurrence and discard the earlier one. If a formatted document has
-            fewer effective fields than you expect, scanning for an accidentally duplicated key is
-            worth doing even though the formatter won&apos;t flag it as an error.
+            silently keep the last occurrence and discard the earlier one. If a formatted document
+            has fewer effective fields than you expect, scanning for an accidentally duplicated key
+            is worth doing even though the formatter won&apos;t flag it as an error.
           </p>
           <p>
             <code>NaN</code>, <code>Infinity</code> and <code>undefined</code> are valid JavaScript
@@ -326,8 +325,8 @@ function JsonFormatterPage() {
               position if it fails.
             </li>
             <li>
-              Use <strong>Stringify</strong> or <strong>Unstringify</strong> to escape or unescape the
-              JSON as a string literal.
+              Use <strong>Stringify</strong> or <strong>Unstringify</strong> to escape or unescape
+              the JSON as a string literal.
             </li>
             <li>
               Press <strong>Copy</strong> to put the result on your clipboard, or{" "}

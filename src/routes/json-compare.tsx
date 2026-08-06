@@ -339,8 +339,8 @@ function JsonComparePage() {
             Two JSON documents can look almost identical and still differ in ways that are hard to
             spot by eye — an extra field, a boolean flipped, a number changed three levels deep. A
             JSON diff walks both documents key by key and array index by index, reporting exactly
-            which paths were added, removed, or changed, instead of making you scan two walls of text
-            for the one line that moved.
+            which paths were added, removed, or changed, instead of making you scan two walls of
+            text for the one line that moved.
           </p>
           <p>
             This matters most when comparing API responses across versions, config files across
@@ -353,22 +353,22 @@ function JsonComparePage() {
         <ContentSection title="Why use this JSON compare tool">
           <p>
             It runs entirely in your browser: both documents are parsed and diffed locally and never
-            sent anywhere, so it is safe to compare a real API response or config containing internal
-            data.
+            sent anywhere, so it is safe to compare a real API response or config containing
+            internal data.
           </p>
           <p>
             The result is a flat, readable list of paths — <code>user.address.zip</code>,{" "}
-            <code>items[2].price</code> — each tagged as added, removed, or changed, with the old and
-            new value shown inline. Copy the report as plain text to paste into a PR description or a
-            bug report.
+            <code>items[2].price</code> — each tagged as added, removed, or changed, with the old
+            and new value shown inline. Copy the report as plain text to paste into a PR description
+            or a bug report.
           </p>
         </ContentSection>
 
         <ContentSection title="Reading the diff correctly">
           <p>
             Arrays are compared by index, not by matching similar objects together — this is the
-            single most important thing to know when reading array diffs. If an array of objects gets
-            reordered but no individual object actually changed, every index still shows as
+            single most important thing to know when reading array diffs. If an array of objects
+            gets reordered but no individual object actually changed, every index still shows as
             &quot;changed&quot;, because the object now sitting at index 2 is being compared against
             whatever used to be at index 2, not matched up with its old self elsewhere in the array.
             That&apos;s not a bug in the diff — it&apos;s an accurate description of what changed
@@ -376,18 +376,19 @@ function JsonComparePage() {
           </p>
           <p>
             A type change and a value change look similar but mean different things: the string{" "}
-            <code>&quot;1&quot;</code> and the number <code>1</code> are different values in JSON even
-            though they&apos;d compare equal with loose equality in JavaScript, and this tool reports
-            that as a real change — which matters most when comparing a response before and after an
-            API started returning numeric IDs as strings, a change that&apos;s easy to miss by eye but
-            breaks strict-equality checks downstream.
+            <code>&quot;1&quot;</code> and the number <code>1</code> are different values in JSON
+            even though they&apos;d compare equal with loose equality in JavaScript, and this tool
+            reports that as a real change — which matters most when comparing a response before and
+            after an API started returning numeric IDs as strings, a change that&apos;s easy to miss
+            by eye but breaks strict-equality checks downstream.
           </p>
           <p>
-            A key that&apos;s present with a value of <code>null</code> is reported differently from a
-            key that&apos;s absent entirely — the former is a &quot;changed&quot; entry (old value to{" "}
-            <code>null</code>, or vice versa), the latter is &quot;added&quot; or &quot;removed&quot;.
-            That distinction matters for APIs where a field being explicitly nulled and a field being
-            omitted mean genuinely different things to the client consuming it.
+            A key that&apos;s present with a value of <code>null</code> is reported differently from
+            a key that&apos;s absent entirely — the former is a &quot;changed&quot; entry (old value
+            to <code>null</code>, or vice versa), the latter is &quot;added&quot; or
+            &quot;removed&quot;. That distinction matters for APIs where a field being explicitly
+            nulled and a field being omitted mean genuinely different things to the client consuming
+            it.
           </p>
         </ContentSection>
 
@@ -399,8 +400,8 @@ function JsonComparePage() {
               Paste the original JSON into the left panel and the updated version into the right.
             </li>
             <li>
-              A colored, line-by-line view appears automatically as you type — red lines were removed
-              or changed on the left, green lines were added or changed on the right.
+              A colored, line-by-line view appears automatically as you type — red lines were
+              removed or changed on the left, green lines were added or changed on the right.
             </li>
             <li>
               Use <strong>Swap sides</strong> to flip which document is treated as the original, or{" "}

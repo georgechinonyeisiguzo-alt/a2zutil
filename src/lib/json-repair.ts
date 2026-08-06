@@ -72,14 +72,16 @@ function tokenize(input: string): Token[] {
       i++;
       let out = "";
       while (i < n && input.charAt(i) !== quote) {
-        if (input.charAt(i) === "\n") throw new JsonRepairError(`Unterminated string at position ${start}`);
+        if (input.charAt(i) === "\n")
+          throw new JsonRepairError(`Unterminated string at position ${start}`);
         if (input.charAt(i) !== "\\") {
           out += input.charAt(i);
           i++;
           continue;
         }
         const esc = i + 1 < n ? input.charAt(i + 1) : undefined;
-        if (esc === undefined) throw new JsonRepairError(`Unterminated string at position ${start}`);
+        if (esc === undefined)
+          throw new JsonRepairError(`Unterminated string at position ${start}`);
         if (esc === '"' || esc === "'" || esc === "\\" || esc === "/") {
           out += esc;
           i += 2;
@@ -122,7 +124,12 @@ function tokenize(input: string): Token[] {
       continue;
     }
 
-    if (ch === "-" || ch === "+" || DIGIT.test(ch) || (ch === "." && DIGIT.test(input.charAt(i + 1)))) {
+    if (
+      ch === "-" ||
+      ch === "+" ||
+      DIGIT.test(ch) ||
+      (ch === "." && DIGIT.test(input.charAt(i + 1)))
+    ) {
       const start = i;
       if (ch === "-" || ch === "+") i++;
       while (i < n && DIGIT.test(input.charAt(i))) i++;
@@ -172,7 +179,9 @@ export function repairJson(input: string): unknown {
     const t = tokens[pos];
     if (!t || t.type !== "punct" || t.value !== value) {
       throw new JsonRepairError(
-        t ? `Expected "${value}" but got "${t.value}" at position ${t.pos}` : `Expected "${value}" at position ${end()}`,
+        t
+          ? `Expected "${value}" but got "${t.value}" at position ${t.pos}`
+          : `Expected "${value}" at position ${end()}`,
       );
     }
     pos++;
@@ -214,9 +223,12 @@ export function repairJson(input: string): unknown {
 
     while (true) {
       const keyTok = tokens[pos];
-      if (!keyTok) throw new JsonRepairError(`Unexpected end of input in object at position ${end()}`);
+      if (!keyTok)
+        throw new JsonRepairError(`Unexpected end of input in object at position ${end()}`);
       if (keyTok.type === "punct") {
-        throw new JsonRepairError(`Expected property key but got "${keyTok.value}" at position ${keyTok.pos}`);
+        throw new JsonRepairError(
+          `Expected property key but got "${keyTok.value}" at position ${keyTok.pos}`,
+        );
       }
       pos++;
       const key = String(keyTok.value);

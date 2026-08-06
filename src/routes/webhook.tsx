@@ -277,7 +277,6 @@ function WebhookReceiverPage() {
               <li>3. Send a test event — it appears here within a few seconds.</li>
             </ol>
 
-
             {token ? (
               <>
                 <div className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-center">
