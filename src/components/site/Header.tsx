@@ -12,7 +12,7 @@ import { isRouteEnabled } from "@/lib/feature-flags";
 const allPrimaryLinks = [
   { to: "/json-formatter", label: "JSON" },
   { to: "/bin-checker", label: "BIN Checker" },
-  { to: "/webhook-receiver", label: "Webhook Receiver" },
+  { to: "/webhook-receiver", label: "Webhook" },
 ] as const;
 
 const allMoreLinks = [

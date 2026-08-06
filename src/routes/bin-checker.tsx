@@ -161,7 +161,7 @@ function BinCheckerPage() {
         title="BIN/IIN checker FAQ"
         items={[
           {
-            q: "Is my  sent anywhere?",
+            q: "Is my card sent anywhere?",
             a: "No. Only the leading 6 digits (the BIN/IIN) are sent to the lookup API — the rest of any card number you paste is discarded before the request is made.",
           },
           {

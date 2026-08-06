@@ -7,7 +7,7 @@ Status: **not started**. Homepage shows it under "coming soon" only (`src/routes
 
 A free, no-signup, in-browser WebSocket client — "Postman for WebSockets." Connect to any
 `ws://`/`wss://` URL, send raw text or JSON frames, and watch inbound messages arrive live with
-timestamps. Sibling to the existing Webhook Receiver (`/webhook-receiver`), but for a stateful
+timestamps. Sibling to the existing Webhook (`/webhook-receiver`), but for a stateful
 protocol instead of one-shot HTTP requests.
 
 Origin: prompted by auditing `BetPeer.Mobile` (a separate local repo, `~/Documents/mobile/
@@ -75,7 +75,7 @@ reach for ad hoc scripts because no generic browser tool exists. This feature ta
 
 6. **Session persistence.** Should connection history / send history survive a page reload? If
    yes, `localStorage` is enough (client-only, no backend) — no Supabase needed, unlike the
-   webhook receiver which needs a backend because it must catch requests while the tab is closed.
+   Webhook which needs a backend because it must catch requests while the tab is closed.
    WebSocket sessions only exist while the tab is open, so this stays fully client-side either way.
 
 ## What's actually done today (2026-08-05)

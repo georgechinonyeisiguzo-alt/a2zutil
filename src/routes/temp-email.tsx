@@ -20,6 +20,7 @@ import { ToolJsonLd } from "@/components/tools/ToolPage";
 import {
   clearEmailInbox,
   createEmailInbox,
+  deleteEmailInbox,
   downloadEmailInbox,
   getEmailInbox,
   type EmailMessageRecord,
@@ -80,6 +81,7 @@ function TempEmailPage() {
   const [token, setToken] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [view, setView] = useState<"text" | "html">("text");
   const queryClient = useQueryClient();
@@ -88,6 +90,7 @@ function TempEmailPage() {
   const fetchInbox = useServerFn(getEmailInbox);
   const clearInbox = useServerFn(clearEmailInbox);
   const downloadInbox = useServerFn(downloadEmailInbox);
+  const deleteInbox = useServerFn(deleteEmailInbox);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -151,6 +154,30 @@ function TempEmailPage() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!token) return;
+    if (
+      !window.confirm(
+        "Delete this address? It will stop accepting mail immediately and any captured messages are deleted permanently.",
+      )
+    ) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteInbox({ data: { token } });
+      window.localStorage.removeItem(STORAGE_KEY);
+      setToken(null);
+      setOpenId(null);
+      queryClient.removeQueries({ queryKey: ["email-inbox", token] });
+      toast.success("Address deleted");
+    } catch {
+      toast.error("Could not delete. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <AdRailLayout>
       <div className="mx-auto max-w-5xl px-4 py-10">
@@ -182,11 +209,15 @@ function TempEmailPage() {
 
           {token ? (
             <>
-              <div className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                <code className="block overflow-x-auto rounded-md border border-border bg-background px-3 py-2.5 font-mono text-sm">
+              <div className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
+                <code className="block overflow-x-auto rounded-md border-2 border-primary/50 bg-background px-3 py-2.5 font-mono text-sm">
                   {address || "…"}
                 </code>
                 <CopyButton value={address} label="Copy address" size="default" />
+                <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
+                  {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                  Delete
+                </Button>
               </div>
               {status === "active" || status === null ? (
                 <p className="mt-3 text-xs text-muted-foreground">

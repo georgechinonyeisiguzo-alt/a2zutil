@@ -4,14 +4,14 @@ Context for working in this repo. Read this instead of re-deriving these facts b
 
 ## Project
 
-`a2zutil.dev` — free, no-signup, browser-based developer tools: JSON formatter, SQL formatter, string/ID formatter (case conversion, Base64, URL encoding, UUIDs), and a live webhook receiver. Formatters run entirely client-side; the webhook receiver uses Supabase for temporary session storage.
+`a2zutil.dev` — free, no-signup, browser-based developer tools: JSON formatter, SQL formatter, string/ID formatter (case conversion, Base64, URL encoding, UUIDs), and a live webhook. Formatters run entirely client-side; the webhook uses Supabase for temporary session storage.
 
 ## Stack
 
 - **Framework**: TanStack Start (Vite + React 19 + Nitro). Real SSR, not a client-only SPA — verified by curling built HTML directly.
 - **Package manager**: bun (`bun.lock`, `bunfig.toml`). Use `bun`/`bunx`, not npm/yarn/pnpm.
 - **Styling**: Tailwind v4 + shadcn/ui, "new-york" style. Aliases: `@/components`, `@/components/ui`, `@/lib`, `@/hooks` (see `components.json`).
-- **Backend**: Supabase (webhook receiver inbox only; formatters have no backend).
+- **Backend**: Supabase (webhook inbox only; formatters have no backend).
 - **Deploy target**: Vercel, via Nitro's `vercel` preset (`nitro: { preset: "vercel" }` in `vite.config.ts`). Was Cloudflare Workers before 2026-08-04; switched because the app has no Cloudflare-binding-specific code (env access is plain `process.env`/`import.meta.env`), so the switch was a one-line config change.
 
 ## Routing

@@ -40,9 +40,9 @@ function TermsPage() {
 
       <ContentSection title="Acceptable use">
         <p>
-          Do not use the webhook receiver to receive production traffic containing other
-          people&apos;s personal data, to relay abusive traffic, or to attempt to overwhelm the
-          service. Temporary inboxes may be rate-limited or removed at any time.
+          Do not use the Webhook to receive production traffic containing other people&apos;s
+          personal data, to relay abusive traffic, or to attempt to overwhelm the service. Temporary
+          inboxes may be rate-limited or removed at any time.
         </p>
       </ContentSection>
 
