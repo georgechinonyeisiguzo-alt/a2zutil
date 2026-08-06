@@ -1,5 +1,5 @@
 -- Temp email receiver: same active -> archived -> (downloaded | hard-cutoff purge)
--- lifecycle as the webhook receiver (see 20260804212428_webhook-archive-and-retention.sql),
+-- lifecycle as the Webhook (see 20260804212428_webhook-archive-and-retention.sql),
 -- applied to inbound email instead of inbound HTTP requests.
 
 CREATE TABLE public.temp_email_sessions (

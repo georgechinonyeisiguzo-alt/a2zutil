@@ -130,7 +130,7 @@ function JsonComparePage() {
   const [left, setLeft] = useState(SAMPLE_LEFT);
   const [right, setRight] = useState(SAMPLE_RIGHT);
 
-  // One-time consume: another tool (e.g. the webhook receiver) can hand off
+  // One-time consume: another tool (e.g. the Webhook) can hand off
   // a single JSON document into the left panel via sessionStorage.
   useEffect(() => {
     const handoff = window.sessionStorage.getItem(JSON_COMPARE_HANDOFF_KEY);

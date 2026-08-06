@@ -1,4 +1,4 @@
--- Webhook receiver: active -> archived -> (downloaded | hard-cutoff purge) lifecycle.
+-- Webhook: active -> archived -> (downloaded | hard-cutoff purge) lifecycle.
 -- Active window is now 7 days (was 24h). Inboxes also archive early once they hit
 -- 100 captured requests, whichever comes first.
 

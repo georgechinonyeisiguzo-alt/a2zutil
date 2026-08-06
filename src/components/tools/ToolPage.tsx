@@ -161,7 +161,7 @@ const allTools = [
     label: "Temporary Email",
     desc: "A disposable inbox for live-testing incoming mail.",
   },
-  { to: "/webhook-receiver", label: "Webhook Receiver", desc: "Inspect live webhook deliveries." },
+  { to: "/webhook-receiver", label: "Webhook", desc: "Inspect live webhook deliveries." },
 ] as const;
 
 export function RelatedTools({ exclude }: { exclude?: string }) {

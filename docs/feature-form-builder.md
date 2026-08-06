@@ -15,7 +15,7 @@ validation surveys. Fits the existing a2zutil positioning (fast, client-side, no
    built).
 2. **Gemini-assisted**: a reusable prompt (below) the user copies into Gemini, describing their
    form idea in plain language. Gemini returns markdown in our expected format. User pastes that
-   markdown into the *same* textarea from path 1 — preview updates immediately, and it's live
+   markdown into the _same_ textarea from path 1 — preview updates immediately, and it's live
    editable from there like anything typed manually.
 
 Both paths converge on one markdown input + one live preview. There is no separate "import" UI.
@@ -28,9 +28,9 @@ Both paths converge on one markdown input + one live preview. There is no separa
    - If it's meant to be an actual interactive form (radio buttons, text inputs, a submit button
      that collects responses), we need: (a) a small custom markdown dialect since standard
      markdown has no field-type syntax, and (b) a backend to store submissions — likely Supabase,
-     same pattern as the webhook receiver's temporary session storage. This is a materially bigger
+     same pattern as the Webhook's temporary session storage. This is a materially bigger
      feature.
-   - **My read of the ask**: probably (b) — a "form builder," not a form *previewer* — but this
+   - **My read of the ask**: probably (b) — a "form builder," not a form _previewer_ — but this
      needs a decision before writing the field-syntax spec, since it changes scope a lot.
 
 2. **Field syntax** (only matters if answer to #1 is "real form"). Draft idea, not finalized:
@@ -41,9 +41,10 @@ Both paths converge on one markdown input + one live preview. There is no separa
    > One-line description shown under the title.
 
    ## Question label
+
    - type: short_text | long_text | email | single_choice | multi_choice | rating
    - required: yes | no
-   - options: Option A, Option B, Option C   (only for choice types)
+   - options: Option A, Option B, Option C (only for choice types)
    ```
 
    Needs validation against real Gemini output before locking in — Gemini needs to reliably
@@ -59,7 +60,7 @@ Both paths converge on one markdown input + one live preview. There is no separa
    [`src/lib/feature-flags.ts`](../src/lib/feature-flags.ts). Per `CLAUDE.md`, this is required
    before the feature ships (not needed for today's homepage teaser, since nothing is live yet).
 
-5. **Sharing/output**: once a form is built, how does the dev actually *use* it? A shareable URL
+5. **Sharing/output**: once a form is built, how does the dev actually _use_ it? A shareable URL
    (needs backend persistence + the storage question from #1) vs. just "copy the rendered HTML/
    embed snippet" (stays client-only, no backend). This is the same fork as #1.
 
@@ -103,5 +104,5 @@ example, rather than a blank page.
 ## Next session should start by
 
 Answering question #1 above — it determines whether this is a small client-only feature (like the
-other formatters) or a backend-backed feature (like the webhook receiver / temp email), which
+other formatters) or a backend-backed feature (like the Webhook / temp email), which
 changes the whole shape of the build.

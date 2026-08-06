@@ -8,7 +8,7 @@ export const Route = createFileRoute("/privacy")({
       {
         name: "description",
         content:
-          "How a2zutil.dev handles your data: every tool except the webhook receiver runs locally in your browser, and webhook sessions expire automatically.",
+          "How a2zutil.dev handles your data: every tool except the Webhook runs locally in your browser, and webhook sessions expire automatically.",
       },
       { property: "og:title", content: "Privacy Policy — a2zutil.dev" },
       { property: "og:description", content: "How a2zutil.dev handles data across its tools." },
@@ -34,26 +34,26 @@ function PrivacyPage() {
 
       <ContentSection title="Tool input">
         <p>
-          Every tool except the webhook receiver — the JSON formatter, SQL formatter, string & ID
-          formatter, text transform tool and JSON ↔ CSV converter — processes everything locally in
-          your browser. Nothing you paste into those tools is transmitted to or stored on any server.
+          Every tool except the Webhook — the JSON formatter, SQL formatter, string & ID formatter,
+          text transform tool and JSON ↔ CSV converter — processes everything locally in your
+          browser. Nothing you paste into those tools is transmitted to or stored on any server.
         </p>
       </ContentSection>
 
       <ContentSection title="BIN checker">
         <p>
           The BIN checker is a partial exception: the first 6-8 digits you enter are sent directly
-          from your browser to the third-party binlist.net lookup API. The rest of any card number is
-          discarded before that request is made, and nothing is stored on our servers.
+          from your browser to the third-party binlist.net lookup API. The rest of any card number
+          is discarded before that request is made, and nothing is stored on our servers.
         </p>
       </ContentSection>
 
-      <ContentSection title="Webhook receiver">
+      <ContentSection title="Webhook">
         <p>
-          The webhook receiver is the one tool that stores data on our servers: it issues a temporary
-          URL and stores the requests delivered to it — method, path, query string, headers, body and
-          originating IP address — so they can be shown back to you. Authorization and cookie headers
-          are redacted before storage. Sessions accept new requests for 7 days (or up to 100
+          The Webhook is the one tool that stores data on our servers: it issues a temporary URL and
+          stores the requests delivered to it — method, path, query string, headers, body and
+          originating IP address — so they can be shown back to you. Authorization and cookie
+          headers are redacted before storage. Sessions accept new requests for 7 days (or up to 100
           requests, whichever comes first), and you can clear the history at any time. Undownloaded
           data is purged automatically 30 days after a session expires.
         </p>

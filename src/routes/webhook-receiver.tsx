@@ -20,6 +20,7 @@ import { ContentSection, FaqSection, RelatedTools, ToolJsonLd } from "@/componen
 import {
   clearWebhookInbox,
   createWebhookInbox,
+  deleteWebhookInbox,
   downloadWebhookInbox,
   getWebhookInbox,
   type WebhookRequestRecord,
@@ -35,13 +36,13 @@ export const Route = createFileRoute("/webhook-receiver")({
   },
   head: () => ({
     meta: [
-      { title: "Webhook Receiver — Test & Inspect Webhooks Live — a2zutil.dev" },
+      { title: "Webhook — Test & Inspect Webhooks Live — a2zutil.dev" },
       {
         name: "description",
         content:
           "Get a temporary webhook URL instantly and watch incoming requests arrive live: method, headers, body and timestamp. No signup, sessions expire automatically.",
       },
-      { property: "og:title", content: "Webhook Receiver — a2zutil.dev" },
+      { property: "og:title", content: "Webhook — a2zutil.dev" },
       {
         property: "og:description",
         content:
@@ -94,6 +95,7 @@ function WebhookReceiverPage() {
   const [token, setToken] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -102,6 +104,7 @@ function WebhookReceiverPage() {
   const fetchInbox = useServerFn(getWebhookInbox);
   const clearInbox = useServerFn(clearWebhookInbox);
   const downloadInbox = useServerFn(downloadWebhookInbox);
+  const deleteInbox = useServerFn(deleteWebhookInbox);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -192,13 +195,37 @@ function WebhookReceiverPage() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!token) return;
+    if (
+      !window.confirm(
+        "Delete this webhook? Its URL will stop working immediately and any captured requests are deleted permanently.",
+      )
+    ) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteInbox({ data: { token } });
+      window.localStorage.removeItem(STORAGE_KEY);
+      setToken(null);
+      setSelectedId(null);
+      queryClient.removeQueries({ queryKey: ["webhook-inbox", token] });
+      toast.success("Webhook deleted");
+    } catch {
+      toast.error("Could not delete. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <AdRailLayout rails="single">
       <AdMobileAnchor />
       {/* Bottom padding reserves space for the fixed 320x50 mobile anchor so it never overlaps this section. */}
       <div className={cn("mx-auto max-w-5xl px-4 py-10", FEATURES.adSlots && "pb-[66px] lg:pb-10")}>
         <ToolJsonLd
-          name="Webhook Receiver"
+          name="Webhook"
           description="Get a temporary webhook URL instantly and watch incoming requests arrive live: method, headers, body and timestamp. No signup, sessions expire automatically."
         />
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:justify-between">
@@ -207,7 +234,7 @@ function WebhookReceiverPage() {
               <Webhook className="size-5" />
             </span>
             <div className="min-w-0">
-              <h1 className="truncate text-2xl font-bold sm:text-3xl">Webhook Receiver</h1>
+              <h1 className="truncate text-2xl font-bold sm:text-3xl">Webhook</h1>
               <p className="text-sm text-muted-foreground">
                 A temporary endpoint for inspecting live webhook deliveries.
               </p>
@@ -230,7 +257,7 @@ function WebhookReceiverPage() {
 
             {token ? (
               <>
-                <div className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
+                <div className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-center">
                   <code className="block overflow-x-auto rounded-md border border-border bg-background px-3 py-2.5 font-mono text-sm">
                     {url}
                   </code>
@@ -253,6 +280,10 @@ function WebhookReceiverPage() {
                   >
                     {creating ? <Loader2 className="animate-spin" /> : <Webhook />}
                     New webhook
+                  </Button>
+                  <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
+                    {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                    Delete
                   </Button>
                 </div>
                 {status === "active" || status === null ? (
@@ -494,7 +525,7 @@ function WebhookReceiverPage() {
         </p>
       </div>
 
-      <ContentSection title="What is a webhook receiver?">
+      <ContentSection title="What is a Webhook?">
         <p>
           A webhook is how one service pushes data to another the moment something happens — a
           payment clears, a commit lands, a form is submitted — instead of you having to poll for
@@ -503,15 +534,15 @@ function WebhookReceiverPage() {
           write any code against it.
         </p>
         <p>
-          A webhook receiver solves that by giving you a disposable, publicly reachable URL that
-          accepts any request and records exactly what arrived: method, headers, query string and
-          body, timestamped and ready to inspect. Point a provider&apos;s webhook config at it and
-          every delivery shows up here within a few seconds — no server, no tunneling tool, and no
-          code required on your end.
+          A Webhook solves that by giving you a disposable, publicly reachable URL that accepts any
+          request and records exactly what arrived: method, headers, query string and body,
+          timestamped and ready to inspect. Point a provider&apos;s webhook config at it and every
+          delivery shows up here within a few seconds — no server, no tunneling tool, and no code
+          required on your end.
         </p>
       </ContentSection>
 
-      <ContentSection title="Why use this webhook receiver">
+      <ContentSection title="Why use this Webhook">
         <p>
           Unlike a purely client-side tool, capturing deliveries has to happen server-side —
           there&apos;s no way to receive an HTTP request without something listening for it. That
@@ -562,7 +593,7 @@ function WebhookReceiverPage() {
       <AdBanner />
 
       <FaqSection
-        title="Webhook receiver FAQ"
+        title="Webhook FAQ"
         items={[
           {
             q: "Is my data sent to a server?",

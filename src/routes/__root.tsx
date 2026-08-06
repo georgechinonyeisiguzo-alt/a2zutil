@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Free browser-based developer tools: JSON formatter, SQL formatter, string & ID utilities and a live webhook receiver. No signup.",
+          "Free browser-based developer tools: JSON formatter, SQL formatter, string & ID utilities and a live Webhook. No signup.",
       },
       { property: "og:site_name", content: "a2zutil.dev" },
       { property: "og:type", content: "website" },

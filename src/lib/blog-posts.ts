@@ -96,7 +96,7 @@ export const blogPosts: BlogPost[] = [
       "Every webhook integration starts the same way: you paste a URL into a provider's dashboard and hope your endpoint handles whatever they send. The problem is that most of the debugging you need to do — checking headers, confirming the signature format, seeing what a retry looks like — has nothing to do with your endpoint code yet. You just need to see the request.",
       "Pointing the provider straight at a local dev server means either tunneling traffic in (a separate tool, another thing that can go stale) or deploying half-finished handler code just to find out what shape the payload is. Neither is really about testing your integration logic.",
       "A temporary inspection URL solves the first half of that problem on its own: give the provider a URL that just shows you every request as it lands — method, headers, body, timing — and you can confirm the provider's behavior before your handler exists at all. Once you know the shape of what's coming, writing the actual handler is the easy part.",
-      "That's what the webhook receiver here is for: a temporary URL, live delivery inspection, and a session that expires automatically so nothing lingers after the integration is done. Nothing about it requires an account, and secrets like Authorization headers get redacted on arrival.",
+      "That's what the Webhook here is for: a temporary URL, live delivery inspection, and a session that expires automatically so nothing lingers after the integration is done. Nothing about it requires an account, and secrets like Authorization headers get redacted on arrival.",
     ],
   },
   {
@@ -144,7 +144,7 @@ export const blogPosts: BlogPost[] = [
     body: [
       "The tools on a2zutil.dev exist to solve a two-minute problem: format this JSON, indent this query, convert this string. An account gate adds friction to exactly the wrong moment — right when someone just wants the tool to work.",
       "It's also a real cost on our side. Accounts mean auth, password resets, session storage for people who aren't doing anything that needs to persist, and a database of emails to secure. None of that makes the formatters format better.",
-      "The one place state genuinely helps — the webhook receiver, which needs a URL to exist for longer than a single request — gets a temporary session instead of an account: no signup, and it expires on its own. That's the pattern going forward: add state only where the tool needs it, and let it expire rather than asking anyone to register for it.",
+      "The one place state genuinely helps — the Webhook, which needs a URL to exist for longer than a single request — gets a temporary session instead of an account: no signup, and it expires on its own. That's the pattern going forward: add state only where the tool needs it, and let it expire rather than asking anyone to register for it.",
     ],
   },
 ];

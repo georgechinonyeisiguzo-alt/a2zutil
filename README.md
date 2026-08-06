@@ -88,7 +88,7 @@ UUID/GUID generator (v4, with a "generate" button and copy button)
 
 Copy-to-clipboard on every output.
 
-Webhook Receiver page (/webhook-receiver)
+Webhook page (/webhook-receiver)
 
 This page does not need to follow the marketing-content pattern above — treat it as an active working tool/session, not a landing page. Use your best judgment on UI/UX for this one. Functionally it should:
 

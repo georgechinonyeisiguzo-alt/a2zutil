@@ -82,6 +82,24 @@ export const clearWebhookInbox = createServerFn({ method: "POST" })
   });
 
 /**
+ * Deletes the inbox itself (not just its captured requests), so a user can
+ * discard a webhook upfront instead of waiting for it to expire. Cascades to
+ * `webhook_requests` via the FK's ON DELETE CASCADE.
+ */
+export const deleteWebhookInbox = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => z.object({ token: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("webhook_sessions").delete().eq("token", data.token);
+    if (error) {
+      logger.error("webhook_inbox.delete_failed", { err: error, token: data.token });
+      throw new Error(error.message);
+    }
+    logger.info("webhook_inbox.deleted", { token: data.token });
+    return { ok: true };
+  });
+
+/**
  * One-time export: claims the inbox and deletes its captured requests from
  * Supabase in the same atomic statement (see download_webhook_inbox()), so a
  * retry or a second visitor can never receive the data twice.

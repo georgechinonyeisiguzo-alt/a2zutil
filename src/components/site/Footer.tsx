@@ -10,7 +10,7 @@ const allTools = [
   { to: "/json-compare", label: "JSON Compare" },
   { to: "/bin-checker", label: "BIN Checker" },
   { to: "/temp-email", label: "Temporary Email" },
-  { to: "/webhook-receiver", label: "Webhook Receiver" },
+  { to: "/webhook-receiver", label: "Webhook" },
 ] as const;
 
 const tools = allTools.filter((t) => isRouteEnabled(t.to));

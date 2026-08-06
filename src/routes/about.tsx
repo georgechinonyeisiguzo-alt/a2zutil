@@ -8,7 +8,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "a2zutil.dev is a free, no-signup collection of developer utilities that run in your browser: formatters, encoders and a live webhook receiver.",
+          "a2zutil.dev is a free, no-signup collection of developer utilities that run in your browser: formatters, encoders and a live Webhook.",
       },
       { property: "og:title", content: "About a2zutil.dev" },
       {
@@ -42,23 +42,24 @@ function AboutPage() {
           uncluttered site that loads instantly and asks nothing of you.
         </p>
         <p>
-          There are no accounts, no usage limits, and no upsells. Open a tool, use it, close the tab.
+          There are no accounts, no usage limits, and no upsells. Open a tool, use it, close the
+          tab.
         </p>
       </ContentSection>
 
       <ContentSection title="How your data is handled">
         <p>
-          Every tool except the webhook receiver — the JSON formatter, SQL formatter, string & ID
-          formatter, text transform tool and JSON ↔ CSV converter — runs entirely in your browser
-          using client-side JavaScript. Your input is never transmitted, logged or stored anywhere.
-          The BIN checker is a partial exception: it sends only the first 6-8 digits you enter to a
+          Every tool except the Webhook — the JSON formatter, SQL formatter, string & ID formatter,
+          text transform tool and JSON ↔ CSV converter — runs entirely in your browser using
+          client-side JavaScript. Your input is never transmitted, logged or stored anywhere. The
+          BIN checker is a partial exception: it sends only the first 6-8 digits you enter to a
           third-party lookup API, directly from your browser.
         </p>
         <p>
-          The webhook receiver is different by necessity: it needs a real server to receive requests
-          from the outside world. Requests delivered to your temporary URL are stored so you can
-          inspect them, and the session expires automatically. Authorization and cookie headers are
-          redacted on arrival, and you should only ever send test events to it.
+          The Webhook is different by necessity: it needs a real server to receive requests from the
+          outside world. Requests delivered to your temporary URL are stored so you can inspect
+          them, and the session expires automatically. Authorization and cookie headers are redacted
+          on arrival, and you should only ever send test events to it.
         </p>
       </ContentSection>
 

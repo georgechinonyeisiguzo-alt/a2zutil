@@ -40,7 +40,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A free developer toolkit: JSON formatter, SQL formatter, string & ID utilities and a live webhook receiver. Runs in your browser, no account needed.",
+          "A free developer toolkit: JSON formatter, SQL formatter, string & ID utilities and a live Webhook. Runs in your browser, no account needed.",
       },
       { property: "og:title", content: "a2zutil.dev — Free Developer Tools, No Signup" },
       {
@@ -108,7 +108,7 @@ const allTools = [
   {
     to: "/webhook-receiver",
     icon: Webhook,
-    name: "Webhook Receiver",
+    name: "Webhook",
     desc: "Get a temporary URL and inspect incoming requests live.",
   },
 ] as const;
@@ -138,7 +138,7 @@ const why = [
   {
     icon: Zap,
     title: "Instant and private",
-    body: "Most tools run locally in your browser — that data never leaves the page. The webhook receiver, temporary email and BIN checker are the exceptions, since each needs a network round trip to do its job.",
+    body: "Most tools run locally in your browser — that data never leaves the page. The Webhook, temporary email and BIN checker are the exceptions, since each needs a network round trip to do its job.",
   },
   {
     icon: Smartphone,
@@ -163,15 +163,15 @@ const faqs = [
   },
   {
     q: "Is my data stored?",
-    a: "The formatters run entirely in your browser — your input is never sent anywhere. The webhook receiver and temporary email inbox are exceptions: deliveries sent to your temporary URL or address are stored briefly so you can inspect them, then expire. The BIN checker is the other: it sends only the first 8 digits of a card number to a third-party lookup API, never the full number.",
+    a: "The formatters run entirely in your browser — your input is never sent anywhere. The Webhook and temporary email inbox are exceptions: deliveries sent to your temporary URL or address are stored briefly so you can inspect them, then expire. The BIN checker is the other: it sends only the first 8 digits of a card number to a third-party lookup API, never the full number.",
   },
   {
     q: "Which tools are available?",
-    a: "Today: a JSON formatter, a SQL formatter, a string & ID formatter, a text transform tool, a JSON ↔ CSV converter, a JSON compare tool, a BIN/IIN checker, a temporary email inbox, and a webhook receiver. More tools such as a JWT decoder and Unix timestamp converter are on the way.",
+    a: "Today: a JSON formatter, a SQL formatter, a string & ID formatter, a text transform tool, a JSON ↔ CSV converter, a JSON compare tool, a BIN/IIN checker, a temporary email inbox, and a Webhook. More tools such as a JWT decoder and Unix timestamp converter are on the way.",
   },
   {
     q: "Does it work offline?",
-    a: "Once the page has loaded, the formatter tools keep working without a network connection because all processing is local. The webhook receiver, temporary email inbox and BIN checker need a connection.",
+    a: "Once the page has loaded, the formatter tools keep working without a network connection because all processing is local. The Webhook, temporary email inbox and BIN checker need a connection.",
   },
   {
     q: "Can I use a2zutil.dev at work?",
@@ -239,7 +239,7 @@ function Home() {
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
             a2zutil.dev is a fast, growing library of free developer tools — formatters, converters,
             encoders and live testing utilities — starting with JSON, SQL, string/ID tools and a
-            webhook receiver, with new additions shipping regularly.
+            Webhook, with new additions shipping regularly.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             {isRouteEnabled("/json-formatter") ? (
@@ -384,11 +384,11 @@ function Home() {
             identifiers, or anything else you would not paste into a random website.
           </p>
           <p>
-            The webhook receiver is the one networked tool in the toolkit: it hands you a temporary
-            URL you can drop straight into any provider&apos;s webhook configuration — Stripe,
-            GitHub, Shopify, your own service — and shows each delivery live, headers and body
-            included. It is built for test events during integration and debugging work, and
-            sessions expire automatically so nothing lingers.
+            The Webhook is the one networked tool in the toolkit: it hands you a temporary URL you
+            can drop straight into any provider&apos;s webhook configuration — Stripe, GitHub,
+            Shopify, your own service — and shows each delivery live, headers and body included. It
+            is built for test events during integration and debugging work, and sessions expire
+            automatically so nothing lingers.
           </p>
           <p>
             Everything on a2zutil.dev is free, anonymous, and built to outlast today&apos;s tool

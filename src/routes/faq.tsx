@@ -8,10 +8,13 @@ export const Route = createFileRoute("/faq")({
       {
         name: "description",
         content:
-          "Answers about a2zutil.dev: pricing, accounts, privacy of your pasted data, available tools and how the webhook receiver works.",
+          "Answers about a2zutil.dev: pricing, accounts, privacy of your pasted data, available tools and how the Webhook works.",
       },
       { property: "og:title", content: "FAQ — a2zutil.dev" },
-      { property: "og:description", content: "Common questions about a2zutil.dev developer tools." },
+      {
+        property: "og:description",
+        content: "Common questions about a2zutil.dev developer tools.",
+      },
       { property: "og:url", content: "/faq" },
       { property: "og:type", content: "article" },
     ],
@@ -26,21 +29,47 @@ function FaqPage() {
       <div className="border-b border-border">
         <div className="mx-auto max-w-3xl px-4 pt-12 pb-8">
           <h1 className="text-3xl font-bold sm:text-4xl">Frequently asked questions</h1>
-          <p className="mt-3 text-muted-foreground">Everything people usually ask about a2zutil.dev.</p>
+          <p className="mt-3 text-muted-foreground">
+            Everything people usually ask about a2zutil.dev.
+          </p>
         </div>
       </div>
 
       <FaqSection
         title="General"
         items={[
-          { q: "Is a2zutil.dev really free?", a: "Yes — every tool, with no trial and no premium tier." },
-          { q: "Do I need an account?", a: "No. There is no signup and no login anywhere on the site." },
-          { q: "Is my pasted data stored?", a: "No for the formatters — they process everything locally in your browser. The webhook receiver stores incoming requests briefly so you can inspect them, and those expire with the session." },
-          { q: "Which tools are available?", a: "A JSON formatter and validator, a SQL formatter, a string & ID formatter with Base64, URL encoding and UUID generation, and a live webhook receiver." },
-          { q: "Does it work on mobile?", a: "Yes. Every page is built mobile-first, which matters because a lot of quick checks happen on a phone." },
-          { q: "Can I use it for work data?", a: "The formatters never transmit your input, so they are safe for internal payloads. As always, avoid pasting live secrets or credentials anywhere." },
-          { q: "How long does a webhook session last?", a: "Sessions last 24 hours. The page shows the exact remaining time while a session is active." },
-          { q: "How do I suggest a tool?", a: "Tools are prioritised by how often developers need them. A JWT decoder and Unix timestamp converter are already in progress." },
+          {
+            q: "Is a2zutil.dev really free?",
+            a: "Yes — every tool, with no trial and no premium tier.",
+          },
+          {
+            q: "Do I need an account?",
+            a: "No. There is no signup and no login anywhere on the site.",
+          },
+          {
+            q: "Is my pasted data stored?",
+            a: "No for the formatters — they process everything locally in your browser. The Webhook stores incoming requests briefly so you can inspect them, and those expire with the session.",
+          },
+          {
+            q: "Which tools are available?",
+            a: "A JSON formatter and validator, a SQL formatter, a string & ID formatter with Base64, URL encoding and UUID generation, and a live Webhook.",
+          },
+          {
+            q: "Does it work on mobile?",
+            a: "Yes. Every page is built mobile-first, which matters because a lot of quick checks happen on a phone.",
+          },
+          {
+            q: "Can I use it for work data?",
+            a: "The formatters never transmit your input, so they are safe for internal payloads. As always, avoid pasting live secrets or credentials anywhere.",
+          },
+          {
+            q: "How long does a webhook session last?",
+            a: "Sessions last 24 hours. The page shows the exact remaining time while a session is active.",
+          },
+          {
+            q: "How do I suggest a tool?",
+            a: "Tools are prioritised by how often developers need them. A JWT decoder and Unix timestamp converter are already in progress.",
+          },
         ]}
       />
 
