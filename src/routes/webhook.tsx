@@ -277,14 +277,6 @@ function WebhookReceiverPage() {
               <li>3. Send a test event — it appears here within a few seconds.</li>
             </ol>
 
-            <div className="mt-4 flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 text-xs text-amber-800 dark:text-amber-500">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              <p>
-                Test events only. Anyone with this URL — and anyone who later gets the link — can
-                see everything sent to it. Never point a production webhook carrying real customer
-                data, API keys or secrets here.
-              </p>
-            </div>
 
             {token ? (
               <>
@@ -591,31 +583,6 @@ function WebhookReceiverPage() {
           request list updates live as deliveries arrive, and a captured body or query string can be
           sent straight into the JSON Compare tool to diff it against an expected payload without
           retyping anything.
-        </p>
-      </ContentSection>
-
-      <ContentSection title="Checking signatures and retries">
-        <p>
-          Most providers sign their webhook payloads with an HMAC header so you can verify a request
-          genuinely came from them, and most integration bugs in the first hour of a new webhook
-          come down to a signature that doesn&apos;t verify — usually because the raw request body
-          got re-serialized somewhere before verification code saw it, which changes the exact bytes
-          the signature was computed over. Inspecting the literal header name and the literal raw
-          body here, before writing any verification code, lets you confirm the signature format and
-          reproduce the calculation by hand.
-        </p>
-        <p>
-          Providers also retry failed deliveries on their own schedule, sometimes with the same
-          idempotency key and sometimes with a new one. Watching two or three retries land against
-          this URL — rather than guessing from documentation — tells you exactly what a production
-          handler needs to dedupe on. See{" "}
-          <a
-            href="/blog/testing-webhooks-locally-without-exposing-your-machine"
-            className="text-primary underline"
-          >
-            testing webhooks locally
-          </a>{" "}
-          for a longer walkthrough of both.
         </p>
       </ContentSection>
 
