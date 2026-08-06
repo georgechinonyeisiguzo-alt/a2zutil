@@ -12,11 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as BinCheckerRouteImport } from './routes/bin-checker'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as JsonCompareRouteImport } from './routes/json-compare'
 import { Route as JsonCsvConverterRouteImport } from './routes/json-csv-converter'
 import { Route as JsonFormatterRouteImport } from './routes/json-formatter'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SqlFormatterRouteImport } from './routes/sql-formatter'
 import { Route as StringIdFormatterRouteImport } from './routes/string-id-formatter'
@@ -29,6 +31,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as WhTokenRouteImport } from './routes/wh.$token'
 import { Route as ApiBinLookupDigitsRouteImport } from './routes/api/bin-lookup/$digits'
 import { Route as ApiCronPurgeTempEmailsRouteImport } from './routes/api/cron/purge-temp-emails'
+import { Route as ApiCronPurgeToolRequestsRouteImport } from './routes/api/cron/purge-tool-requests'
 import { Route as ApiCronPurgeWebhooksRouteImport } from './routes/api/cron/purge-webhooks'
 import { Route as ApiPublicMailInboundRouteImport } from './routes/api/public/mail-inbound'
 
@@ -45,6 +48,11 @@ const AboutRoute = AboutRouteImport.update({
 const BinCheckerRoute = BinCheckerRouteImport.update({
   id: '/bin-checker',
   path: '/bin-checker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -70,6 +78,11 @@ const JsonFormatterRoute = JsonFormatterRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -132,6 +145,12 @@ const ApiCronPurgeTempEmailsRoute = ApiCronPurgeTempEmailsRouteImport.update({
   path: '/api/cron/purge-temp-emails',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronPurgeToolRequestsRoute =
+  ApiCronPurgeToolRequestsRouteImport.update({
+    id: '/api/cron/purge-tool-requests',
+    path: '/api/cron/purge-tool-requests',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiCronPurgeWebhooksRoute = ApiCronPurgeWebhooksRouteImport.update({
   id: '/api/cron/purge-webhooks',
   path: '/api/cron/purge-webhooks',
@@ -147,11 +166,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/bin-checker': typeof BinCheckerRoute
+  '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/json-compare': typeof JsonCompareRoute
   '/json-csv-converter': typeof JsonCsvConverterRoute
   '/json-formatter': typeof JsonFormatterRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sql-formatter': typeof SqlFormatterRoute
   '/string-id-formatter': typeof StringIdFormatterRoute
@@ -164,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
   '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
+  '/api/cron/purge-tool-requests': typeof ApiCronPurgeToolRequestsRoute
   '/api/cron/purge-webhooks': typeof ApiCronPurgeWebhooksRoute
   '/api/public/mail-inbound': typeof ApiPublicMailInboundRoute
 }
@@ -171,11 +193,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/bin-checker': typeof BinCheckerRoute
+  '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/json-compare': typeof JsonCompareRoute
   '/json-csv-converter': typeof JsonCsvConverterRoute
   '/json-formatter': typeof JsonFormatterRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sql-formatter': typeof SqlFormatterRoute
   '/string-id-formatter': typeof StringIdFormatterRoute
@@ -188,6 +212,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
   '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
+  '/api/cron/purge-tool-requests': typeof ApiCronPurgeToolRequestsRoute
   '/api/cron/purge-webhooks': typeof ApiCronPurgeWebhooksRoute
   '/api/public/mail-inbound': typeof ApiPublicMailInboundRoute
 }
@@ -196,11 +221,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/bin-checker': typeof BinCheckerRoute
+  '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/json-compare': typeof JsonCompareRoute
   '/json-csv-converter': typeof JsonCsvConverterRoute
   '/json-formatter': typeof JsonFormatterRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sql-formatter': typeof SqlFormatterRoute
   '/string-id-formatter': typeof StringIdFormatterRoute
@@ -213,6 +240,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
   '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
+  '/api/cron/purge-tool-requests': typeof ApiCronPurgeToolRequestsRoute
   '/api/cron/purge-webhooks': typeof ApiCronPurgeWebhooksRoute
   '/api/public/mail-inbound': typeof ApiPublicMailInboundRoute
 }
@@ -222,11 +250,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/bin-checker'
+    | '/contact'
     | '/faq'
     | '/json-compare'
     | '/json-csv-converter'
     | '/json-formatter'
     | '/privacy'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/sql-formatter'
     | '/string-id-formatter'
@@ -239,6 +269,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/api/bin-lookup/$digits'
     | '/api/cron/purge-temp-emails'
+    | '/api/cron/purge-tool-requests'
     | '/api/cron/purge-webhooks'
     | '/api/public/mail-inbound'
   fileRoutesByTo: FileRoutesByTo
@@ -246,11 +277,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/bin-checker'
+    | '/contact'
     | '/faq'
     | '/json-compare'
     | '/json-csv-converter'
     | '/json-formatter'
     | '/privacy'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/sql-formatter'
     | '/string-id-formatter'
@@ -263,6 +296,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/api/bin-lookup/$digits'
     | '/api/cron/purge-temp-emails'
+    | '/api/cron/purge-tool-requests'
     | '/api/cron/purge-webhooks'
     | '/api/public/mail-inbound'
   id:
@@ -270,11 +304,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/bin-checker'
+    | '/contact'
     | '/faq'
     | '/json-compare'
     | '/json-csv-converter'
     | '/json-formatter'
     | '/privacy'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/sql-formatter'
     | '/string-id-formatter'
@@ -287,6 +323,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/api/bin-lookup/$digits'
     | '/api/cron/purge-temp-emails'
+    | '/api/cron/purge-tool-requests'
     | '/api/cron/purge-webhooks'
     | '/api/public/mail-inbound'
   fileRoutesById: FileRoutesById
@@ -295,11 +332,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   BinCheckerRoute: typeof BinCheckerRoute
+  ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   JsonCompareRoute: typeof JsonCompareRoute
   JsonCsvConverterRoute: typeof JsonCsvConverterRoute
   JsonFormatterRoute: typeof JsonFormatterRoute
   PrivacyRoute: typeof PrivacyRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SqlFormatterRoute: typeof SqlFormatterRoute
   StringIdFormatterRoute: typeof StringIdFormatterRoute
@@ -312,6 +351,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   ApiBinLookupDigitsRoute: typeof ApiBinLookupDigitsRoute
   ApiCronPurgeTempEmailsRoute: typeof ApiCronPurgeTempEmailsRoute
+  ApiCronPurgeToolRequestsRoute: typeof ApiCronPurgeToolRequestsRoute
   ApiCronPurgeWebhooksRoute: typeof ApiCronPurgeWebhooksRoute
   ApiPublicMailInboundRoute: typeof ApiPublicMailInboundRoute
 }
@@ -337,6 +377,13 @@ declare module '@tanstack/react-router' {
       path: '/bin-checker'
       fullPath: '/bin-checker'
       preLoaderRoute: typeof BinCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -372,6 +419,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -458,6 +512,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCronPurgeTempEmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/purge-tool-requests': {
+      id: '/api/cron/purge-tool-requests'
+      path: '/api/cron/purge-tool-requests'
+      fullPath: '/api/cron/purge-tool-requests'
+      preLoaderRoute: typeof ApiCronPurgeToolRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cron/purge-webhooks': {
       id: '/api/cron/purge-webhooks'
       path: '/api/cron/purge-webhooks'
@@ -479,11 +540,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   BinCheckerRoute: BinCheckerRoute,
+  ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   JsonCompareRoute: JsonCompareRoute,
   JsonCsvConverterRoute: JsonCsvConverterRoute,
   JsonFormatterRoute: JsonFormatterRoute,
   PrivacyRoute: PrivacyRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SqlFormatterRoute: SqlFormatterRoute,
   StringIdFormatterRoute: StringIdFormatterRoute,
@@ -496,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   ApiBinLookupDigitsRoute: ApiBinLookupDigitsRoute,
   ApiCronPurgeTempEmailsRoute: ApiCronPurgeTempEmailsRoute,
+  ApiCronPurgeToolRequestsRoute: ApiCronPurgeToolRequestsRoute,
   ApiCronPurgeWebhooksRoute: ApiCronPurgeWebhooksRoute,
   ApiPublicMailInboundRoute: ApiPublicMailInboundRoute,
 }

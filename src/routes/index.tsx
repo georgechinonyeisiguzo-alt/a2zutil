@@ -132,8 +132,8 @@ const why = [
   },
   {
     icon: Wallet,
-    title: "100% free",
-    body: "Every tool is free to use with no premium tiers.",
+    title: "Free to use",
+    body: "Every tool here is free to use — no paywall, no credit card, no trial that expires.",
   },
   {
     icon: Zap,
@@ -155,7 +155,7 @@ const why = [
 const faqs = [
   {
     q: "Is a2zutil.dev free?",
-    a: "Yes. Every tool on a2zutil.dev is completely free with no usage limits or premium tier.",
+    a: "Yes — every tool is free to use, with no signup and no usage limits.",
   },
   {
     q: "Do I need to sign up?",

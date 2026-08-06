@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
-import { blogPosts } from "@/lib/blog-posts";
+import { visibleBlogPosts } from "@/lib/blog-posts";
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogIndexPage() {
-  const posts = [...blogPosts].sort(
+  const posts = [...visibleBlogPosts].sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
   );
 

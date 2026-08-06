@@ -41,10 +41,7 @@ function AboutPage() {
           response, untangling a query, converting a string, watching a webhook land — into one
           uncluttered site that loads instantly and asks nothing of you.
         </p>
-        <p>
-          There are no accounts, no usage limits, and no upsells. Open a tool, use it, close the
-          tab.
-        </p>
+        <p>There are no accounts and no usage limits. Open a tool, use it, close the tab.</p>
       </ContentSection>
 
       <ContentSection title="How your data is handled">

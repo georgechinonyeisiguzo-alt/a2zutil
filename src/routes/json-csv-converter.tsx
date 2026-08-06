@@ -135,19 +135,60 @@ function JsonCsvPage() {
           column — even if some objects are missing a field. Converting back means treating the
           first CSV row as headers and reading every value as a typed field.
         </p>
+        <p>
+          The two formats aren&apos;t a clean round trip by nature — JSON has real nesting, arrays,
+          booleans and <code>null</code>, while CSV is fundamentally a flat grid of text. Every JSON
+          → CSV converter has to make a call about what happens to a nested object or array inside a
+          field, and every CSV → JSON converter has to guess a type from a plain string. Knowing how
+          this tool makes those calls matters more than the mechanics of the conversion itself.
+        </p>
       </ContentSection>
 
       <ContentSection title="Why use this tool">
         <p>
-          Both directions happen locally: no file uploads to a third-party converter. JSON → CSV
-          collects the union of every object&apos;s keys as columns, quotes fields containing
-          commas, quotes or newlines per RFC 4180, and serializes nested objects/arrays as inline
-          JSON strings rather than dropping them. CSV → JSON coerces numbers and <code>true</code>/
-          <code>false</code> automatically, and everything else stays a string.
+          Both directions happen locally: no file uploads to a third-party converter, which matters
+          when the data is a real export containing customer records. JSON → CSV collects the union
+          of every object&apos;s keys as columns, quotes fields containing commas, quotes or
+          newlines per RFC 4180, and serializes nested objects/arrays as inline JSON strings in
+          their cell rather than silently dropping them or flattening them into columns you
+          didn&apos;t ask for. CSV → JSON coerces numbers and <code>true</code>/<code>false</code>{" "}
+          automatically, and everything else stays a string.
+        </p>
+        <p>
+          A common use is turning an API response into something a non-technical teammate can open
+          in a spreadsheet — pulling a JSON array of user records or event logs and handing over a
+          CSV instead of asking them to read JSON. The reverse direction shows up just as often: a
+          CSV exported from a spreadsheet or another tool needs to become a JSON array to seed a
+          test fixture, feed a script, or POST to an API that only accepts JSON bodies.
         </p>
       </ContentSection>
 
       <AdBanner />
+
+      <ContentSection title="Common conversion gotchas">
+        <p>
+          Mismatched keys across objects are the most frequent surprise: if only one row in a
+          hundred has an <code>email</code> field, that row still gets its own <code>email</code>{" "}
+          column, and every other row gets a blank cell there rather than the column being dropped.
+          That&apos;s usually what you want, but it means a single outlier record can add a column
+          that looks empty for everything else — worth checking for before assuming your data export
+          is missing a field.
+        </p>
+        <p>
+          Leading zeros are the classic CSV trap, and it happens after this tool, not during it:
+          opening a converted CSV in Excel or Google Sheets, a value like{" "}
+          <code>&quot;00042&quot;</code> gets auto-detected as the number 42 and silently loses its
+          leading zeros the moment the file opens, even though the CSV text itself is correct. IDs,
+          ZIP codes and phone numbers that carry meaningful leading zeros need to be treated as text
+          on the spreadsheet side (or re-quoted) after conversion, not before.
+        </p>
+        <p>
+          Dates have the same problem in reverse: a spreadsheet application will often reformat an
+          ISO date string like <code>2026-03-05</code> into its own locale&apos;s date format the
+          instant a CSV is opened, which is a spreadsheet-application behavior, not something this
+          converter does — the JSON → CSV output preserves your date strings exactly as written.
+        </p>
+      </ContentSection>
 
       <ContentSection title="How to use it">
         <ol className="list-decimal space-y-2 pl-5">
@@ -186,6 +227,10 @@ function JsonCsvPage() {
           {
             q: "Does it handle quoted fields with commas or newlines?",
             a: "Yes, both directions follow RFC 4180 quoting rules.",
+          },
+          {
+            q: "Why did my leading zeros disappear?",
+            a: "That happens when the CSV is later opened in Excel or Sheets, which auto-detects numeric-looking text and strips leading zeros — the CSV text itself is unaffected. Format that column as text in the spreadsheet after opening, or keep the value quoted with a non-numeric character if it must survive as-is.",
           },
         ]}
       />

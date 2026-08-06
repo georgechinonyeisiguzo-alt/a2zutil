@@ -25,9 +25,7 @@ function TermsPage() {
       <div className="border-b border-border">
         <div className="mx-auto max-w-3xl px-4 pt-12 pb-8">
           <h1 className="text-3xl font-bold sm:text-4xl">Terms of use</h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Placeholder terms — review before relying on them.
-          </p>
+          <p className="mt-3 text-sm text-muted-foreground">Last updated August 6, 2026.</p>
         </div>
       </div>
 
@@ -41,15 +39,39 @@ function TermsPage() {
       <ContentSection title="Acceptable use">
         <p>
           Do not use the Webhook to receive production traffic containing other people&apos;s
-          personal data, to relay abusive traffic, or to attempt to overwhelm the service. Temporary
-          inboxes may be rate-limited or removed at any time.
+          personal data, to relay abusive traffic, or to attempt to overwhelm the service. Do not
+          use Temporary Email to receive spam, illegal, or abusive content, or to impersonate
+          someone else — you are responsible for what you cause to be sent to an inbox you generate.
+          Temporary inboxes and webhook sessions may be rate-limited or removed at any time.
+        </p>
+      </ContentSection>
+
+      <ContentSection title="Advertising">
+        <p>
+          This site is, or may become, supported by third-party advertising (currently Google
+          AdSense). Ads are served by the ad network and a2zutil.dev does not control or vet their
+          content; report anything inappropriate via{" "}
+          <a href="/contact" className="text-primary underline">
+            the contact page
+          </a>
+          .
         </p>
       </ContentSection>
 
       <ContentSection title="Availability">
         <p>
-          Availability is best-effort. Tools, endpoints and stored webhook sessions may change or be
-          removed without notice.
+          Availability is best-effort. Tools, endpoints and stored webhook or temp-email sessions
+          may change or be removed without notice.
+        </p>
+      </ContentSection>
+
+      <ContentSection title="Contact">
+        <p>
+          Questions about these terms go to{" "}
+          <a href="/contact" className="text-primary underline">
+            the contact page
+          </a>
+          .
         </p>
       </ContentSection>
     </>

@@ -37,8 +37,12 @@ export function ToolHero({
         <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
         <p className="mt-3 max-w-2xl text-muted-foreground">{tagline}</p>
         <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-muted-foreground">
-          <ShieldCheck className="size-4 text-primary" />
-          Runs entirely in your browser — nothing is sent to our servers.
+          {!title.toLowerCase().includes("bin") && (
+            <>
+              <ShieldCheck className="size-4 text-primary" />
+              Runs entirely in your browser — nothing is sent to our servers.
+            </>
+          )}
         </p>
         {children}
       </div>

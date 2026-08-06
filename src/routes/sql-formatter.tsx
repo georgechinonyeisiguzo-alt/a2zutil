@@ -148,11 +148,39 @@ function SqlFormatterPage() {
         <p>
           It is dialect-agnostic by design. Rather than parsing to a specific dialect&apos;s
           grammar, it works on a token level, so Postgres, MySQL, SQLite, SQL Server and BigQuery
-          queries all format sensibly — including quoted identifiers, comments and string literals,
-          which are left untouched.
+          queries all format sensibly — including comments and string literals, which are left
+          untouched (see the quoting note below for one SQL Server-specific exception).
         </p>
         <p>
           And it stays out of your way: no account, no query size cap, no ads crowding the editor.
+        </p>
+      </ContentSection>
+
+      <ContentSection title="What formatting does and doesn't touch">
+        <p>
+          Comments and string literals are left exactly as written — a token-level formatter that
+          reflowed the contents of a string literal (say, one containing the word{" "}
+          <code>SELECT</code>) would silently corrupt the query, so both are treated as opaque and
+          passed through untouched no matter what whitespace or keywords they contain internally.
+        </p>
+        <p>
+          Multi-line constructs get sensible defaults without needing to be told about them
+          specifically. A query with a CTE indents the parenthesized <code>SELECT</code> inside{" "}
+          <code>WITH name AS (...)</code> one level deeper than the line that opens it, and a
+          multi-branch <code>UNION</code> or <code>UNION ALL</code> puts each branch on its own line
+          at the same indent so the columns line up for comparison. Window functions and their{" "}
+          <code>OVER (...)</code> clauses aren&apos;t given special line-breaking yet — they format
+          on one line, which stays readable for a short <code>PARTITION BY</code> but is worth
+          reviewing by eye once the clause gets long.
+        </p>
+        <p>
+          Because formatting works at the token level instead of parsing a specific dialect&apos;s
+          full grammar, single-, double- and backtick-quoted strings and identifiers — covering
+          Postgres and MySQL quoting — are treated as opaque and preserved exactly as written, so
+          the same formatter works sensibly across dialects without picking one upfront. SQL
+          Server&apos;s <code>[bracketed]</code> identifiers aren&apos;t recognized as quoted text
+          the same way, so double-check a bracket-heavy SQL Server query&apos;s output before
+          relying on it.
         </p>
       </ContentSection>
 
@@ -191,11 +219,15 @@ function SqlFormatterPage() {
           },
           {
             q: "Does formatting change what the query does?",
-            a: "No. Only whitespace and, if you choose, keyword capitalisation change. String literals, quoted identifiers and comments are preserved verbatim.",
+            a: "No. Only whitespace and, if you choose, keyword capitalisation change. String literals, single/double/backtick-quoted identifiers and comments are preserved verbatim. SQL Server's [bracketed] identifiers aren't recognized as quoted text the same way, so review a bracket-heavy query's output before relying on it.",
           },
           {
             q: "Can it format multiple statements at once?",
             a: "Yes. Statements separated by semicolons are each formatted and kept in order.",
+          },
+          {
+            q: "Does it format window functions specially?",
+            a: "Not yet — an OVER (...) clause formats on one line rather than breaking PARTITION BY and ORDER BY onto their own lines. Short window clauses stay readable; long ones are worth reviewing by eye.",
           },
           {
             q: "Does it validate my SQL?",

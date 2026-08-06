@@ -35,6 +35,39 @@ export type Database = {
         }
         Relationships: []
       }
+      email_address_creations: {
+        Row: {
+          created_at: string
+          id: number
+          ip: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          ip: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          ip?: string
+        }
+        Relationships: []
+      }
+      email_usage_daily: {
+        Row: {
+          day: string
+          received_count: number
+        }
+        Insert: {
+          day: string
+          received_count?: number
+        }
+        Update: {
+          day?: string
+          received_count?: number
+        }
+        Relationships: []
+      }
       temp_email_messages: {
         Row: {
           attachments: Json
@@ -88,7 +121,6 @@ export type Database = {
       temp_email_sessions: {
         Row: {
           created_at: string
-          downloaded_at: string | null
           expires_at: string
           id: string
           message_count: number
@@ -96,7 +128,6 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          downloaded_at?: string | null
           expires_at?: string
           id?: string
           message_count?: number
@@ -104,11 +135,52 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          downloaded_at?: string | null
           expires_at?: string
           id?: string
           message_count?: number
           token?: string
+        }
+        Relationships: []
+      }
+      tool_request_submissions: {
+        Row: {
+          created_at: string
+          id: number
+          ip: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          ip: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          ip?: string
+        }
+        Relationships: []
+      }
+      tool_requests: {
+        Row: {
+          created_at: string
+          details: string
+          email: string | null
+          id: string
+          tool_name: string
+        }
+        Insert: {
+          created_at?: string
+          details?: string
+          email?: string | null
+          id?: string
+          tool_name: string
+        }
+        Update: {
+          created_at?: string
+          details?: string
+          email?: string | null
+          id?: string
+          tool_name?: string
         }
         Relationships: []
       }
@@ -188,6 +260,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_and_record_email_creation: {
+        Args: {
+          p_ip: string
+          p_max_count: number
+          p_window_minutes: number
+        }
+        Returns: boolean
+      }
+      get_email_daily_usage: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       capture_email_message: {
         Args: {
           p_attachments: Json
@@ -214,22 +298,6 @@ export type Database = {
         }
         Returns: string
       }
-      download_email_inbox: {
-        Args: { p_token: string }
-        Returns: {
-          attachments: Json
-          created_at: string
-          from_address: string
-          headers: Json
-          html_body: string | null
-          id: string
-          resend_email_id: string
-          subject: string
-          text_body: string | null
-          to_address: string
-          token: string
-        }[]
-      }
       download_webhook_inbox: {
         Args: { p_token: string }
         Returns: {
@@ -255,6 +323,21 @@ export type Database = {
       purge_stale_webhook_sessions: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      purge_stale_tool_request_submissions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      submit_tool_request: {
+        Args: {
+          p_details: string
+          p_email: string | null
+          p_ip: string
+          p_max_count: number
+          p_tool_name: string
+          p_window_minutes: number
+        }
+        Returns: string
       }
     }
     Enums: {
