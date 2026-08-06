@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { isRouteEnabled } from "@/lib/feature-flags";
 
 const allTools = [
-  { to: "/json", label: "JSON Tools" },
+  { to: "/json-formatter", label: "JSON Tools" },
   { to: "/sql-formatter", label: "SQL Formatter" },
-  { to: "/textify", label: "Textify" },
+  { to: "/string-id-formatter", label: "Textify" },
   { to: "/bin-checker", label: "BIN Checker" },
   { to: "/temp-email", label: "Temporary Email" },
   { to: "/webhook", label: "Webhook" },

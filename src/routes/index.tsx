@@ -55,10 +55,22 @@ export const Route = createFileRoute("/")({
 
 const allTools = [
   {
-    to: "/json",
+    to: "/json-formatter",
     icon: Braces,
-    name: "JSON Tools",
-    desc: "Format, minify and validate JSON, convert to/from CSV, and diff two documents.",
+    name: "JSON Formatter",
+    desc: "Pretty-print, minify and validate JSON, with auto-repair for common invalid JSON.",
+  },
+  {
+    to: "/json-csv-converter",
+    icon: Braces,
+    name: "JSON to CSV",
+    desc: "Convert a JSON array of objects to CSV, or a CSV file back to JSON.",
+  },
+  {
+    to: "/json-compare",
+    icon: Braces,
+    name: "JSON Compare",
+    desc: "Diff two JSON documents and see every added, removed and changed value.",
   },
   {
     to: "/sql-formatter",
@@ -67,10 +79,16 @@ const allTools = [
     desc: "Indent messy queries with uppercase or lowercase keywords.",
   },
   {
-    to: "/textify",
+    to: "/string-id-formatter",
     icon: Type,
-    name: "Textify",
-    desc: "Case conversion, Base64, URL encoding, UUID v4 generation, and list/line transforms.",
+    name: "String & ID Formatter",
+    desc: "Case conversion, Base64, URL encoding, and UUID v4 generation.",
+  },
+  {
+    to: "/text-transform",
+    icon: Type,
+    name: "Text Transform",
+    desc: "Turn a list of lines into a delimited string, and back.",
   },
   {
     to: "/bin-checker",
@@ -221,9 +239,9 @@ function Home() {
             Webhook, with new additions shipping regularly.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            {isRouteEnabled("/json") ? (
+            {isRouteEnabled("/json-formatter") ? (
               <Link
-                to="/json"
+                to="/json-formatter"
                 className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
               >
                 Open JSON Tools <ArrowRight className="size-4" />

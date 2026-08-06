@@ -191,7 +191,7 @@ function WebhookReceiverPage() {
   const handleCompareJson = () => {
     if (!compareJson) return;
     window.sessionStorage.setItem(JSON_COMPARE_HANDOFF_KEY, compareJson);
-    navigate({ to: "/json/compare" });
+    navigate({ to: "/json-compare" });
   };
 
   const handleDownload = async () => {

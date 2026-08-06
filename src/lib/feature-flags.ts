@@ -27,29 +27,19 @@ export type FeatureKey = keyof typeof FEATURES;
 type RouteFeatureKey = Exclude<FeatureKey, "adSlots" | "toolRequests" | "analytics">;
 
 export const FEATURE_ROUTES: Record<RouteFeatureKey, string> = {
-  jsonFormatter: "/json/format",
+  jsonFormatter: "/json-formatter",
   sqlFormatter: "/sql-formatter",
-  stringIdFormatter: "/textify/string-id",
-  textTransform: "/textify/list",
-  jsonCsvConverter: "/json/csv",
-  jsonCompare: "/json/compare",
+  stringIdFormatter: "/string-id-formatter",
+  textTransform: "/text-transform",
+  jsonCsvConverter: "/json-csv-converter",
+  jsonCompare: "/json-compare",
   binChecker: "/bin-checker",
   tempEmail: "/temp-email",
   webhookReceiver: "/webhook",
 };
 
-/**
- * True unless `path` names a known tool route whose flag is off. `/json` and
- * `/textify` are special cases: each is the shared parent for its tabs, so
- * it's enabled as long as at least one of those tabs is.
- */
+/** True unless `path` names a known tool route whose flag is off. */
 export function isRouteEnabled(path: string): boolean {
-  if (path === "/json") {
-    return FEATURES.jsonFormatter || FEATURES.jsonCsvConverter || FEATURES.jsonCompare;
-  }
-  if (path === "/textify") {
-    return FEATURES.stringIdFormatter || FEATURES.textTransform;
-  }
   const key = (Object.keys(FEATURE_ROUTES) as RouteFeatureKey[]).find(
     (k) => FEATURE_ROUTES[k] === path,
   );

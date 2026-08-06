@@ -10,8 +10,8 @@ import {
 import { isRouteEnabled } from "@/lib/feature-flags";
 
 const allPrimaryLinks = [
-  { to: "/json", label: "JSON" },
-  { to: "/textify", label: "Textify" },
+  { to: "/json-formatter", label: "JSON" },
+  { to: "/string-id-formatter", label: "Textify" },
   { to: "/temp-email", label: "Temp Email" },
   { to: "/bin-checker", label: "BIN Checker" },
   { to: "/webhook", label: "Webhook" },

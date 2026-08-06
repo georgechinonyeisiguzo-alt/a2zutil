@@ -126,9 +126,19 @@ export function FaqSection({
 
 const allTools = [
   {
-    to: "/json",
-    label: "JSON Tools",
-    desc: "Format, minify and validate, convert to/from CSV, and diff JSON — in one tabbed page.",
+    to: "/json-formatter",
+    label: "JSON Formatter",
+    desc: "Format, minify and validate JSON, with auto-repair for common invalid JSON.",
+  },
+  {
+    to: "/json-csv-converter",
+    label: "JSON ↔ CSV",
+    desc: "Convert a JSON array of objects to CSV, or back.",
+  },
+  {
+    to: "/json-compare",
+    label: "JSON Compare",
+    desc: "Diff two JSON documents, path by path.",
   },
   {
     to: "/sql-formatter",
@@ -136,9 +146,14 @@ const allTools = [
     desc: "Indent queries with keyword casing options.",
   },
   {
-    to: "/textify",
-    label: "Textify",
-    desc: "Case conversion, Base64, URL encoding, UUIDs, and list/line transforms.",
+    to: "/string-id-formatter",
+    label: "String & ID Formatter",
+    desc: "Case conversion, Base64, URL encoding and UUIDs.",
+  },
+  {
+    to: "/text-transform",
+    label: "Text Transform",
+    desc: "Lines to a delimited list, and back.",
   },
   {
     to: "/bin-checker",

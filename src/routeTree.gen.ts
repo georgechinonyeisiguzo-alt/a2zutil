@@ -14,7 +14,9 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as BinCheckerRouteImport } from './routes/bin-checker'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
-import { Route as JsonRouteRouteImport } from './routes/json/route'
+import { Route as JsonCompareRouteImport } from './routes/json-compare'
+import { Route as JsonCsvConverterRouteImport } from './routes/json-csv-converter'
+import { Route as JsonFormatterRouteImport } from './routes/json-formatter'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -23,18 +25,10 @@ import { Route as StringIdFormatterRouteImport } from './routes/string-id-format
 import { Route as TempEmailRouteImport } from './routes/temp-email'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TextTransformRouteImport } from './routes/text-transform'
-import { Route as TextifyRouteRouteImport } from './routes/textify/route'
 import { Route as WebhookRouteImport } from './routes/webhook'
 import { Route as WebhookReceiverRouteImport } from './routes/webhook-receiver'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
-import { Route as JsonIndexRouteImport } from './routes/json/index'
-import { Route as JsonCompareRouteImport } from './routes/json/compare'
-import { Route as JsonCsvRouteImport } from './routes/json/csv'
-import { Route as JsonFormatRouteImport } from './routes/json/format'
-import { Route as TextifyIndexRouteImport } from './routes/textify/index'
-import { Route as TextifyListRouteImport } from './routes/textify/list'
-import { Route as TextifyStringIdRouteImport } from './routes/textify/string-id'
 import { Route as WhTokenRouteImport } from './routes/wh.$token'
 import { Route as ApiBinLookupDigitsRouteImport } from './routes/api/bin-lookup/$digits'
 import { Route as ApiCronPurgeTempEmailsRouteImport } from './routes/api/cron/purge-temp-emails'
@@ -67,9 +61,19 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JsonRouteRoute = JsonRouteRouteImport.update({
-  id: '/json',
-  path: '/json',
+const JsonCompareRoute = JsonCompareRouteImport.update({
+  id: '/json-compare',
+  path: '/json-compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JsonCsvConverterRoute = JsonCsvConverterRouteImport.update({
+  id: '/json-csv-converter',
+  path: '/json-csv-converter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JsonFormatterRoute = JsonFormatterRouteImport.update({
+  id: '/json-formatter',
+  path: '/json-formatter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -112,11 +116,6 @@ const TextTransformRoute = TextTransformRouteImport.update({
   path: '/text-transform',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TextifyRouteRoute = TextifyRouteRouteImport.update({
-  id: '/textify',
-  path: '/textify',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const WebhookRoute = WebhookRouteImport.update({
   id: '/webhook',
   path: '/webhook',
@@ -136,41 +135,6 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
-} as any)
-const JsonIndexRoute = JsonIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => JsonRouteRoute,
-} as any)
-const JsonCompareRoute = JsonCompareRouteImport.update({
-  id: '/compare',
-  path: '/compare',
-  getParentRoute: () => JsonRouteRoute,
-} as any)
-const JsonCsvRoute = JsonCsvRouteImport.update({
-  id: '/csv',
-  path: '/csv',
-  getParentRoute: () => JsonRouteRoute,
-} as any)
-const JsonFormatRoute = JsonFormatRouteImport.update({
-  id: '/format',
-  path: '/format',
-  getParentRoute: () => JsonRouteRoute,
-} as any)
-const TextifyIndexRoute = TextifyIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => TextifyRouteRoute,
-} as any)
-const TextifyListRoute = TextifyListRouteImport.update({
-  id: '/list',
-  path: '/list',
-  getParentRoute: () => TextifyRouteRoute,
-} as any)
-const TextifyStringIdRoute = TextifyStringIdRouteImport.update({
-  id: '/string-id',
-  path: '/string-id',
-  getParentRoute: () => TextifyRouteRoute,
 } as any)
 const WhTokenRoute = WhTokenRouteImport.update({
   id: '/wh/$token',
@@ -206,12 +170,13 @@ const ApiPublicMailInboundRoute = ApiPublicMailInboundRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/json': typeof JsonRouteRouteWithChildren
-  '/textify': typeof TextifyRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/bin-checker': typeof BinCheckerRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/json-compare': typeof JsonCompareRoute
+  '/json-csv-converter': typeof JsonCsvConverterRoute
+  '/json-formatter': typeof JsonFormatterRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -223,15 +188,8 @@ export interface FileRoutesByFullPath {
   '/webhook': typeof WebhookRoute
   '/webhook-receiver': typeof WebhookReceiverRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/json/compare': typeof JsonCompareRoute
-  '/json/csv': typeof JsonCsvRoute
-  '/json/format': typeof JsonFormatRoute
-  '/textify/list': typeof TextifyListRoute
-  '/textify/string-id': typeof TextifyStringIdRoute
   '/wh/$token': typeof WhTokenRoute
   '/blog/': typeof BlogIndexRoute
-  '/json/': typeof JsonIndexRoute
-  '/textify/': typeof TextifyIndexRoute
   '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
   '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
   '/api/cron/purge-tool-requests': typeof ApiCronPurgeToolRequestsRoute
@@ -244,6 +202,9 @@ export interface FileRoutesByTo {
   '/bin-checker': typeof BinCheckerRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/json-compare': typeof JsonCompareRoute
+  '/json-csv-converter': typeof JsonCsvConverterRoute
+  '/json-formatter': typeof JsonFormatterRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -255,15 +216,8 @@ export interface FileRoutesByTo {
   '/webhook': typeof WebhookRoute
   '/webhook-receiver': typeof WebhookReceiverRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/json/compare': typeof JsonCompareRoute
-  '/json/csv': typeof JsonCsvRoute
-  '/json/format': typeof JsonFormatRoute
-  '/textify/list': typeof TextifyListRoute
-  '/textify/string-id': typeof TextifyStringIdRoute
   '/wh/$token': typeof WhTokenRoute
   '/blog': typeof BlogIndexRoute
-  '/json': typeof JsonIndexRoute
-  '/textify': typeof TextifyIndexRoute
   '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
   '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
   '/api/cron/purge-tool-requests': typeof ApiCronPurgeToolRequestsRoute
@@ -273,12 +227,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/json': typeof JsonRouteRouteWithChildren
-  '/textify': typeof TextifyRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/bin-checker': typeof BinCheckerRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/json-compare': typeof JsonCompareRoute
+  '/json-csv-converter': typeof JsonCsvConverterRoute
+  '/json-formatter': typeof JsonFormatterRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -290,15 +245,8 @@ export interface FileRoutesById {
   '/webhook': typeof WebhookRoute
   '/webhook-receiver': typeof WebhookReceiverRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/json/compare': typeof JsonCompareRoute
-  '/json/csv': typeof JsonCsvRoute
-  '/json/format': typeof JsonFormatRoute
-  '/textify/list': typeof TextifyListRoute
-  '/textify/string-id': typeof TextifyStringIdRoute
   '/wh/$token': typeof WhTokenRoute
   '/blog/': typeof BlogIndexRoute
-  '/json/': typeof JsonIndexRoute
-  '/textify/': typeof TextifyIndexRoute
   '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
   '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
   '/api/cron/purge-tool-requests': typeof ApiCronPurgeToolRequestsRoute
@@ -309,12 +257,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/json'
-    | '/textify'
     | '/about'
     | '/bin-checker'
     | '/contact'
     | '/faq'
+    | '/json-compare'
+    | '/json-csv-converter'
+    | '/json-formatter'
     | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -326,15 +275,8 @@ export interface FileRouteTypes {
     | '/webhook'
     | '/webhook-receiver'
     | '/blog/$slug'
-    | '/json/compare'
-    | '/json/csv'
-    | '/json/format'
-    | '/textify/list'
-    | '/textify/string-id'
     | '/wh/$token'
     | '/blog/'
-    | '/json/'
-    | '/textify/'
     | '/api/bin-lookup/$digits'
     | '/api/cron/purge-temp-emails'
     | '/api/cron/purge-tool-requests'
@@ -347,6 +289,9 @@ export interface FileRouteTypes {
     | '/bin-checker'
     | '/contact'
     | '/faq'
+    | '/json-compare'
+    | '/json-csv-converter'
+    | '/json-formatter'
     | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -358,15 +303,8 @@ export interface FileRouteTypes {
     | '/webhook'
     | '/webhook-receiver'
     | '/blog/$slug'
-    | '/json/compare'
-    | '/json/csv'
-    | '/json/format'
-    | '/textify/list'
-    | '/textify/string-id'
     | '/wh/$token'
     | '/blog'
-    | '/json'
-    | '/textify'
     | '/api/bin-lookup/$digits'
     | '/api/cron/purge-temp-emails'
     | '/api/cron/purge-tool-requests'
@@ -375,12 +313,13 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/json'
-    | '/textify'
     | '/about'
     | '/bin-checker'
     | '/contact'
     | '/faq'
+    | '/json-compare'
+    | '/json-csv-converter'
+    | '/json-formatter'
     | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -392,15 +331,8 @@ export interface FileRouteTypes {
     | '/webhook'
     | '/webhook-receiver'
     | '/blog/$slug'
-    | '/json/compare'
-    | '/json/csv'
-    | '/json/format'
-    | '/textify/list'
-    | '/textify/string-id'
     | '/wh/$token'
     | '/blog/'
-    | '/json/'
-    | '/textify/'
     | '/api/bin-lookup/$digits'
     | '/api/cron/purge-temp-emails'
     | '/api/cron/purge-tool-requests'
@@ -410,12 +342,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  JsonRouteRoute: typeof JsonRouteRouteWithChildren
-  TextifyRouteRoute: typeof TextifyRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   BinCheckerRoute: typeof BinCheckerRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
+  JsonCompareRoute: typeof JsonCompareRoute
+  JsonCsvConverterRoute: typeof JsonCsvConverterRoute
+  JsonFormatterRoute: typeof JsonFormatterRoute
   PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -473,11 +406,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/json': {
-      id: '/json'
-      path: '/json'
-      fullPath: '/json'
-      preLoaderRoute: typeof JsonRouteRouteImport
+    '/json-compare': {
+      id: '/json-compare'
+      path: '/json-compare'
+      fullPath: '/json-compare'
+      preLoaderRoute: typeof JsonCompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/json-csv-converter': {
+      id: '/json-csv-converter'
+      path: '/json-csv-converter'
+      fullPath: '/json-csv-converter'
+      preLoaderRoute: typeof JsonCsvConverterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/json-formatter': {
+      id: '/json-formatter'
+      path: '/json-formatter'
+      fullPath: '/json-formatter'
+      preLoaderRoute: typeof JsonFormatterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -536,13 +483,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TextTransformRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/textify': {
-      id: '/textify'
-      path: '/textify'
-      fullPath: '/textify'
-      preLoaderRoute: typeof TextifyRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/webhook': {
       id: '/webhook'
       path: '/webhook'
@@ -570,55 +510,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/json/': {
-      id: '/json/'
-      path: '/'
-      fullPath: '/json/'
-      preLoaderRoute: typeof JsonIndexRouteImport
-      parentRoute: typeof JsonRouteRoute
-    }
-    '/json/compare': {
-      id: '/json/compare'
-      path: '/compare'
-      fullPath: '/json/compare'
-      preLoaderRoute: typeof JsonCompareRouteImport
-      parentRoute: typeof JsonRouteRoute
-    }
-    '/json/csv': {
-      id: '/json/csv'
-      path: '/csv'
-      fullPath: '/json/csv'
-      preLoaderRoute: typeof JsonCsvRouteImport
-      parentRoute: typeof JsonRouteRoute
-    }
-    '/json/format': {
-      id: '/json/format'
-      path: '/format'
-      fullPath: '/json/format'
-      preLoaderRoute: typeof JsonFormatRouteImport
-      parentRoute: typeof JsonRouteRoute
-    }
-    '/textify/': {
-      id: '/textify/'
-      path: '/'
-      fullPath: '/textify/'
-      preLoaderRoute: typeof TextifyIndexRouteImport
-      parentRoute: typeof TextifyRouteRoute
-    }
-    '/textify/list': {
-      id: '/textify/list'
-      path: '/list'
-      fullPath: '/textify/list'
-      preLoaderRoute: typeof TextifyListRouteImport
-      parentRoute: typeof TextifyRouteRoute
-    }
-    '/textify/string-id': {
-      id: '/textify/string-id'
-      path: '/string-id'
-      fullPath: '/textify/string-id'
-      preLoaderRoute: typeof TextifyStringIdRouteImport
-      parentRoute: typeof TextifyRouteRoute
     }
     '/wh/$token': {
       id: '/wh/$token'
@@ -665,48 +556,15 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface JsonRouteRouteChildren {
-  JsonCompareRoute: typeof JsonCompareRoute
-  JsonCsvRoute: typeof JsonCsvRoute
-  JsonFormatRoute: typeof JsonFormatRoute
-  JsonIndexRoute: typeof JsonIndexRoute
-}
-
-const JsonRouteRouteChildren: JsonRouteRouteChildren = {
-  JsonCompareRoute: JsonCompareRoute,
-  JsonCsvRoute: JsonCsvRoute,
-  JsonFormatRoute: JsonFormatRoute,
-  JsonIndexRoute: JsonIndexRoute,
-}
-
-const JsonRouteRouteWithChildren = JsonRouteRoute._addFileChildren(
-  JsonRouteRouteChildren,
-)
-
-interface TextifyRouteRouteChildren {
-  TextifyListRoute: typeof TextifyListRoute
-  TextifyStringIdRoute: typeof TextifyStringIdRoute
-  TextifyIndexRoute: typeof TextifyIndexRoute
-}
-
-const TextifyRouteRouteChildren: TextifyRouteRouteChildren = {
-  TextifyListRoute: TextifyListRoute,
-  TextifyStringIdRoute: TextifyStringIdRoute,
-  TextifyIndexRoute: TextifyIndexRoute,
-}
-
-const TextifyRouteRouteWithChildren = TextifyRouteRoute._addFileChildren(
-  TextifyRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  JsonRouteRoute: JsonRouteRouteWithChildren,
-  TextifyRouteRoute: TextifyRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   BinCheckerRoute: BinCheckerRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
+  JsonCompareRoute: JsonCompareRoute,
+  JsonCsvConverterRoute: JsonCsvConverterRoute,
+  JsonFormatterRoute: JsonFormatterRoute,
   PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

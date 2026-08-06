@@ -4,12 +4,12 @@ import { visibleBlogPosts } from "@/lib/blog-posts";
 
 const routes = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/json/format", changefreq: "monthly", priority: "0.9" },
-  { path: "/json/csv", changefreq: "monthly", priority: "0.9" },
-  { path: "/json/compare", changefreq: "monthly", priority: "0.9" },
+  { path: "/json-formatter", changefreq: "monthly", priority: "0.9" },
+  { path: "/json-csv-converter", changefreq: "monthly", priority: "0.9" },
+  { path: "/json-compare", changefreq: "monthly", priority: "0.9" },
   { path: "/sql-formatter", changefreq: "monthly", priority: "0.9" },
-  { path: "/textify/string-id", changefreq: "monthly", priority: "0.9" },
-  { path: "/textify/list", changefreq: "monthly", priority: "0.9" },
+  { path: "/string-id-formatter", changefreq: "monthly", priority: "0.9" },
+  { path: "/text-transform", changefreq: "monthly", priority: "0.9" },
   { path: "/bin-checker", changefreq: "monthly", priority: "0.9" },
   { path: "/temp-email", changefreq: "monthly", priority: "0.9" },
   { path: "/webhook", changefreq: "monthly", priority: "0.9" },
