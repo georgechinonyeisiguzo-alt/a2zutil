@@ -2,15 +2,13 @@
  * Lenient JSON parser used as a fallback when `JSON.parse` rejects input.
  * Accepts common non-standard forms produced by hand-editing or copying out
  * of JavaScript source: unquoted/single-quoted keys, unquoted bareword
- * string values (`{email:george@mail.com}`), single-quoted strings, trailing
- * commas, // and /* *\/ comments, and Python/JS literal spellings
+ * string values (`{email:george@mail.com}`), unquoted barewords containing
+ * spaces or colons (`{msg:Invalid Card Number}`, `{url:http://host/path}`),
+ * omitted values (`{a:,b:2}`), single-quoted strings, trailing commas,
+ * // and /* *\/ comments, and Python/JS literal spellings
  * (True/False/None/NaN/Infinity/undefined). It is a strict superset of JSON
  * — anything `JSON.parse` accepts, this accepts too — so callers should try
  * `JSON.parse` first and only fall back to this on failure.
- *
- * Known limitation: an unquoted value containing `:` (e.g. a bare URL like
- * `http://x`) is ambiguous with the key/value separator and will not parse
- * — quote it instead.
  */
 
 export class JsonRepairError extends Error {}
@@ -20,6 +18,11 @@ type Token = { type: TokenType; value: string | number; pos: number };
 
 const PUNCT = new Set(["{", "}", "[", "]", ":", ","]);
 const BAREWORD_STOP = new Set([" ", "\t", "\n", "\r", "{", "}", "[", "]", ":", ",", '"', "'"]);
+// Terminators for a raw bareword-value scan (see parseValue's "word" case).
+// Deliberately excludes `:` — a colon inside a value position is data (e.g.
+// a bare URL like `http://host/path`), not a new key/value separator, since
+// we only reach this scan after already consuming the real separator.
+const RAW_VALUE_STOP = new Set([",", "}", "]", '"', "'", "{", "["]);
 const DIGIT = /[0-9]/;
 
 const WORD_LITERALS: Record<string, unknown> = {
@@ -157,7 +160,24 @@ function tokenize(input: string): Token[] {
     // literal (true/false/null/...) as a raw string.
     {
       const start = i;
-      while (i < n && !BAREWORD_STOP.has(input.charAt(i))) i++;
+      while (i < n) {
+        const c = input.charAt(i);
+        if (!BAREWORD_STOP.has(c)) {
+          i++;
+          continue;
+        }
+        // `://` (a URL scheme separator, e.g. `http://host`) is kept inside
+        // the bareword rather than stopping at `:`. This matters beyond
+        // just keeping the URL as one token: if we stopped here, the `//`
+        // would be tokenized on its own right after a bare `:`, and the
+        // very next loop iteration would misread it as a `//` line comment
+        // — silently swallowing the rest of the input.
+        if (c === ":" && input.charAt(i + 1) === "/" && input.charAt(i + 2) === "/") {
+          i += 3;
+          continue;
+        }
+        break;
+      }
       if (i === start) throw new JsonRepairError(`Unexpected character "${ch}" at position ${i}`);
       tokens.push({ type: "word", value: input.slice(start, i), pos: start });
       continue;
@@ -194,6 +214,10 @@ export function repairJson(input: string): unknown {
 
     if (t.type === "punct" && t.value === "{") return parseObject();
     if (t.type === "punct" && t.value === "[") return parseArray();
+    // A value position immediately followed by a separator/closer, e.g. the
+    // missing value in `{responsehtml:}` or `{a:,b:2}` — treat as "".
+    // Don't consume the token: the caller's separator/closer check needs it.
+    if (t.type === "punct" && (t.value === "," || t.value === "}" || t.value === "]")) return "";
     if (t.type === "string") {
       pos++;
       return t.value;
@@ -203,11 +227,23 @@ export function repairJson(input: string): unknown {
       return t.value;
     }
     if (t.type === "word") {
-      pos++;
-      if (t.value in WORD_LITERALS) return WORD_LITERALS[t.value as string];
+      // A bareword value can span whitespace (`Invalid Card Number`) and
+      // even colons (a bare URL like `http://host/path`) — none of that is
+      // visible to the tokenizer, which splits on both. So scan the raw
+      // source instead of trusting token boundaries: from here to the next
+      // top-level terminator is all one value.
+      let i = t.pos;
+      while (i < input.length && !RAW_VALUE_STOP.has(input.charAt(i))) i++;
+      const text = input.slice(t.pos, i).trim();
+      let nextTok = tokens[pos];
+      while (nextTok && nextTok.pos < i) {
+        pos++;
+        nextTok = tokens[pos];
+      }
+      if (text in WORD_LITERALS) return WORD_LITERALS[text];
       // Not a known literal — treat as an unquoted string value, e.g. the
       // `george@mail.com` in `{email:george@mail.com}`.
-      return t.value;
+      return text;
     }
     throw new JsonRepairError(`Unexpected token "${t.value}" at position ${t.pos}`);
   }
