@@ -11,17 +11,24 @@ function words(input: string): string[] {
 export const caseConverters = {
   camel: (s: string) =>
     words(s)
-      .map((w, i) =>
-        i === 0 ? w.toLowerCase() : w[0]!.toUpperCase() + w.slice(1).toLowerCase(),
-      )
+      .map((w, i) => (i === 0 ? w.toLowerCase() : w[0]!.toUpperCase() + w.slice(1).toLowerCase()))
       .join(""),
   pascal: (s: string) =>
     words(s)
       .map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase())
       .join(""),
-  snake: (s: string) => words(s).map((w) => w.toLowerCase()).join("_"),
-  constant: (s: string) => words(s).map((w) => w.toUpperCase()).join("_"),
-  kebab: (s: string) => words(s).map((w) => w.toLowerCase()).join("-"),
+  snake: (s: string) =>
+    words(s)
+      .map((w) => w.toLowerCase())
+      .join("_"),
+  constant: (s: string) =>
+    words(s)
+      .map((w) => w.toUpperCase())
+      .join("_"),
+  kebab: (s: string) =>
+    words(s)
+      .map((w) => w.toLowerCase())
+      .join("-"),
   title: (s: string) =>
     words(s)
       .map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase())
@@ -76,4 +83,3 @@ export function uuidV4(): string {
   const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
-

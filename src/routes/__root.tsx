@@ -7,6 +7,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
+import { Analytics } from "@vercel/analytics/react";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -158,6 +159,7 @@ function RootComponent() {
       </div>
       <ToolRequestButton />
       <Toaster position="top-center" />
+      {FEATURES.analytics ? <Analytics /> : null}
     </QueryClientProvider>
   );
 }

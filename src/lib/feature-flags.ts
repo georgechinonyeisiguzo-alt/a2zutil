@@ -18,12 +18,13 @@ export const FEATURES = {
   webhookReceiver: import.meta.env["VITE_FEATURE_WEBHOOK_RECEIVER"] !== "false",
   adSlots: import.meta.env["VITE_FEATURE_AD_SLOTS"] !== "false",
   toolRequests: import.meta.env["VITE_FEATURE_TOOL_REQUESTS"] !== "false",
+  analytics: import.meta.env["VITE_FEATURE_ANALYTICS"] !== "false",
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;
 
 /** Tool routes gated by a flag — excludes cross-cutting flags like `adSlots` that don't map to a single route. */
-type RouteFeatureKey = Exclude<FeatureKey, "adSlots" | "toolRequests">;
+type RouteFeatureKey = Exclude<FeatureKey, "adSlots" | "toolRequests" | "analytics">;
 
 export const FEATURE_ROUTES: Record<RouteFeatureKey, string> = {
   jsonFormatter: "/json-formatter",

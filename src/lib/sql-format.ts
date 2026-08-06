@@ -148,7 +148,9 @@ export function formatSql(
   const sql = input.trim();
   if (!sql) return "";
 
-  const tokens = tokenize(sql).filter((t, idx, arr) => !(t.type === "space" && idx === arr.length - 1));
+  const tokens = tokenize(sql).filter(
+    (t, idx, arr) => !(t.type === "space" && idx === arr.length - 1),
+  );
 
   // Collapse multi-word keywords into single word tokens for easier handling.
   const merged: Token[] = [];
