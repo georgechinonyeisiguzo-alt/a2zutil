@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getRequestIP } from "@tanstack/react-start/server";
 import { FEATURES } from "@/lib/feature-flags";
 import { logger } from "@/lib/logger";
 
@@ -83,10 +84,7 @@ async function capture(request: Request, token: string) {
     p_query: url.search,
     p_headers: headers,
     p_body: body,
-    p_source_ip:
-      request.headers.get("cf-connecting-ip") ??
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      null,
+    p_source_ip: getRequestIP({ xForwardedFor: true }) ?? null,
   });
   if (error) {
     logger.error("webhook.capture_failed", { err: error, token, method: request.method });

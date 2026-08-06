@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
+  AlertTriangle,
   Archive,
   Download,
   GitCompare,
@@ -275,6 +276,15 @@ function WebhookReceiverPage() {
               </li>
               <li>3. Send a test event — it appears here within a few seconds.</li>
             </ol>
+
+            <div className="mt-4 flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 text-xs text-amber-800 dark:text-amber-500">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <p>
+                Test events only. Anyone with this URL — and anyone who later gets the link — can
+                see everything sent to it. Never point a production webhook carrying real customer
+                data, API keys or secrets here.
+              </p>
+            </div>
 
             {token ? (
               <>
