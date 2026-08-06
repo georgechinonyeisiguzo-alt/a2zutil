@@ -37,7 +37,7 @@ export const Route = createFileRoute("/webhook")({
   beforeLoad: () => {
     if (!FEATURES.webhookReceiver) throw notFound();
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "Webhook — Test & Inspect Webhooks Live — a2zutil.dev" },
       {
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/webhook")({
       { property: "og:url", content: "/webhook" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/webhook" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/webhook` }],
   }),
   component: WebhookReceiverPage,
 });

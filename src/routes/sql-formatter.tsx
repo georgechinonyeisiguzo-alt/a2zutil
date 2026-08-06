@@ -12,7 +12,7 @@ export const Route = createFileRoute("/sql-formatter")({
   beforeLoad: () => {
     if (!FEATURES.sqlFormatter) throw notFound();
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "SQL Formatter & Query Beautifier — a2zutil.dev" },
       {
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/sql-formatter")({
       { property: "og:url", content: "/sql-formatter" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/sql-formatter" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/sql-formatter` }],
   }),
   component: SqlFormatterPage,
 });

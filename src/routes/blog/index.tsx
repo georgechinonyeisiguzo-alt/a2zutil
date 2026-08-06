@@ -4,7 +4,7 @@ import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 import { visibleBlogPosts } from "@/lib/blog-posts";
 
 export const Route = createFileRoute("/blog/")({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "Blog — a2zutil.dev" },
       {
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:url", content: "/blog" },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "/blog" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/blog` }],
   }),
   component: BlogIndexPage,
 });

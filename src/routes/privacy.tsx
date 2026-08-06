@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ContentSection } from "@/components/tools/ToolPage";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "Privacy Policy — a2zutil.dev" },
       {
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/privacy")({
       { property: "og:url", content: "/privacy" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/privacy" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/privacy` }],
   }),
   component: PrivacyPage,
 });

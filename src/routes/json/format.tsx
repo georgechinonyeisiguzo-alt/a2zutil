@@ -13,7 +13,7 @@ export const Route = createFileRoute("/json/format")({
   beforeLoad: () => {
     if (!FEATURES.jsonFormatter) throw notFound();
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "JSON Formatter, Validator & Minifier — a2zutil.dev" },
       {
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/json/format")({
       { property: "og:url", content: "/json/format" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/json/format" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/json/format` }],
   }),
   component: JsonFormatterPage,
 });

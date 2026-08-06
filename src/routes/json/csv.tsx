@@ -12,7 +12,7 @@ export const Route = createFileRoute("/json/csv")({
   beforeLoad: () => {
     if (!FEATURES.jsonCsvConverter) throw notFound();
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "JSON to CSV Converter (and back) — a2zutil.dev" },
       {
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/json/csv")({
       { property: "og:url", content: "/json/csv" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/json/csv" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/json/csv` }],
   }),
   component: JsonCsvPage,
 });

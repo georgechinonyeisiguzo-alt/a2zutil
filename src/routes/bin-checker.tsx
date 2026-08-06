@@ -12,7 +12,7 @@ export const Route = createFileRoute("/bin-checker")({
   beforeLoad: () => {
     if (!FEATURES.binChecker) throw notFound();
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "BIN — Card Issuer Lookup — a2zutil.dev" },
       {
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/bin-checker")({
       { property: "og:url", content: "/bin-checker" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/bin-checker" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/bin-checker` }],
   }),
   component: BinCheckerPage,
 });

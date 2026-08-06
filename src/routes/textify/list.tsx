@@ -20,7 +20,7 @@ export const Route = createFileRoute("/textify/list")({
   beforeLoad: () => {
     if (!FEATURES.textTransform) throw notFound();
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "Text Transform — Lines to List Converter — a2zutil.dev" },
       {
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/textify/list")({
       { property: "og:url", content: "/textify/list" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/textify/list" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/textify/list` }],
   }),
   component: TextTransformPage,
 });

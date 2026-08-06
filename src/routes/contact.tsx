@@ -5,7 +5,7 @@ import { ContentSection, RelatedTools } from "@/components/tools/ToolPage";
 const CONTACT_EMAIL = "chetamdavies@gmail.com";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "Contact — a2zutil.dev" },
       {
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:url", content: "/contact" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "/contact" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/contact` }],
   }),
   component: ContactPage,
 });

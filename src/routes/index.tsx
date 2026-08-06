@@ -31,7 +31,7 @@ import { LatestBlogSection } from "@/components/blog/LatestBlogSection";
 import { isRouteEnabled } from "@/lib/feature-flags";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: "a2zutil.dev — Free Developer Tools, No Signup" },
       {
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "/" },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: `${match.context.origin}/` }],
   }),
   component: Home,
 });
