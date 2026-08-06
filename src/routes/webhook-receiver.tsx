@@ -560,6 +560,31 @@ function WebhookReceiverPage() {
         </p>
       </ContentSection>
 
+      <ContentSection title="Checking signatures and retries">
+        <p>
+          Most providers sign their webhook payloads with an HMAC header so you can verify a request
+          genuinely came from them, and most integration bugs in the first hour of a new webhook
+          come down to a signature that doesn&apos;t verify — usually because the raw request body
+          got re-serialized somewhere before verification code saw it, which changes the exact bytes
+          the signature was computed over. Inspecting the literal header name and the literal raw
+          body here, before writing any verification code, lets you confirm the signature format and
+          reproduce the calculation by hand.
+        </p>
+        <p>
+          Providers also retry failed deliveries on their own schedule, sometimes with the same
+          idempotency key and sometimes with a new one. Watching two or three retries land against
+          this URL — rather than guessing from documentation — tells you exactly what a production
+          handler needs to dedupe on. See{" "}
+          <a
+            href="/blog/testing-webhooks-locally-without-exposing-your-machine"
+            className="text-primary underline"
+          >
+            testing webhooks locally
+          </a>{" "}
+          for a longer walkthrough of both.
+        </p>
+      </ContentSection>
+
       <AdBanner />
 
       <ContentSection title="How to use it">

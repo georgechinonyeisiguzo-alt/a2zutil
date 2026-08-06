@@ -2,10 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { logger } from "@/lib/logger";
 
 /**
- * Daily hard-cutoff sweep: deletes temp_email_sessions (cascading to their
- * temp_email_messages) 30 days past expiry, whether or not they were ever
- * downloaded. Triggered by Vercel Cron (see vercel.json); Vercel signs
- * cron-triggered requests with `Authorization: Bearer $CRON_SECRET`.
+ * Daily backstop sweep: deletes temp_email_sessions (cascading to their
+ * temp_email_messages) that are past expiry or the message cap, and prunes
+ * stale email_address_creations rows used for per-IP rate limiting. Most
+ * expired inboxes are already deleted lazily on read (see getEmailInbox) —
+ * this catches the rest, inboxes nobody ever checks again. Triggered by
+ * Vercel Cron (see vercel.json); Vercel signs cron-triggered requests with
+ * `Authorization: Bearer $CRON_SECRET`.
  */
 async function purge(request: Request) {
   const cronSecret = process.env["CRON_SECRET"];

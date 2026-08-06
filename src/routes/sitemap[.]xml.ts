@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { isRouteEnabled } from "@/lib/feature-flags";
-import { blogPosts } from "@/lib/blog-posts";
+import { visibleBlogPosts } from "@/lib/blog-posts";
 
 const routes = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
@@ -16,9 +16,10 @@ const routes = [
   { path: "/blog", changefreq: "weekly", priority: "0.7" },
   { path: "/faq", changefreq: "monthly", priority: "0.5" },
   { path: "/about", changefreq: "monthly", priority: "0.5" },
+  { path: "/contact", changefreq: "yearly", priority: "0.3" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },
   { path: "/terms", changefreq: "yearly", priority: "0.3" },
-  ...blogPosts.map((post) => ({
+  ...visibleBlogPosts.map((post) => ({
     path: `/blog/${post.slug}`,
     changefreq: "monthly" as const,
     priority: "0.6",

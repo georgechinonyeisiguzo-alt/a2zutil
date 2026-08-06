@@ -2,26 +2,15 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import {
-  Archive,
-  ChevronDown,
-  Download,
-  Inbox,
-  Loader2,
-  Mail,
-  Paperclip,
-  RefreshCw,
-  Trash2,
-} from "lucide-react";
+import { ChevronDown, Inbox, Loader2, Mail, Paperclip, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/tools/CopyButton";
-import { ToolJsonLd } from "@/components/tools/ToolPage";
+import { ContentSection, FaqSection, RelatedTools, ToolJsonLd } from "@/components/tools/ToolPage";
 import {
   clearEmailInbox,
   createEmailInbox,
   deleteEmailInbox,
-  downloadEmailInbox,
   getEmailInbox,
   type EmailMessageRecord,
 } from "@/lib/email.functions";
@@ -38,12 +27,13 @@ export const Route = createFileRoute("/temp-email")({
       {
         name: "description",
         content:
-          "Get a free temporary email address instantly and watch incoming mail arrive live. No signup, inboxes expire automatically. Built for testing, not for bypassing signup verification.",
+          "Get a free temporary email address instantly and watch incoming mail arrive live. Ideal for quickly testing app flows like signup and email verification. No signup, inboxes expire and are deleted automatically.",
       },
       { property: "og:title", content: "Temporary Email Address — a2zutil.dev" },
       {
         property: "og:description",
-        content: "A disposable inbox for testing, with live inspection of every incoming email.",
+        content:
+          "A disposable inbox for testing app flows like signup and verification, with live inspection of every incoming email.",
       },
       { property: "og:url", content: "/temp-email" },
       { property: "og:type", content: "article" },
@@ -80,7 +70,6 @@ function formatSize(bytes: number) {
 function TempEmailPage() {
   const [token, setToken] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const [downloading, setDownloading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [view, setView] = useState<"text" | "html">("text");
@@ -89,7 +78,6 @@ function TempEmailPage() {
   const create = useServerFn(createEmailInbox);
   const fetchInbox = useServerFn(getEmailInbox);
   const clearInbox = useServerFn(clearEmailInbox);
-  const downloadInbox = useServerFn(downloadEmailInbox);
   const deleteInbox = useServerFn(deleteEmailInbox);
 
   useEffect(() => {
@@ -101,6 +89,14 @@ function TempEmailPage() {
     setCreating(true);
     try {
       const result = await create();
+      if (!result.ok) {
+        toast.error(
+          result.reason === "capacity"
+            ? "We're at today's capacity for new addresses. Please try again tomorrow."
+            : "Too many addresses created from this device recently. Please wait a bit and try again.",
+        );
+        return;
+      }
       window.localStorage.setItem(STORAGE_KEY, result.token);
       setToken(result.token);
     } catch {
@@ -115,7 +111,7 @@ function TempEmailPage() {
     enabled: Boolean(token),
     refetchInterval: (query) => {
       const data = query.state.data;
-      return data?.found && data.status === "active" ? 4000 : false;
+      return data?.found ? 4000 : false;
     },
     queryFn: () => fetchInbox({ data: { token: token! } }),
   });
@@ -128,31 +124,7 @@ function TempEmailPage() {
   }, [inbox.data]);
 
   const address = inbox.data && inbox.data.found ? inbox.data.address : "";
-  const status = inbox.data && inbox.data.found ? inbox.data.status : null;
   const messages: EmailMessageRecord[] = inbox.data && inbox.data.found ? inbox.data.messages : [];
-
-  const handleDownload = async () => {
-    if (!token) return;
-    setDownloading(true);
-    try {
-      const result = await downloadInbox({ data: { token } });
-      const blob = new Blob([JSON.stringify(result.messages, null, 2)], {
-        type: "application/json",
-      });
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = `temp-email-${token}.json`;
-      link.click();
-      URL.revokeObjectURL(objectUrl);
-      await queryClient.invalidateQueries({ queryKey: ["email-inbox", token] });
-      toast.success("Downloaded — this inbox's data is now deleted from our servers");
-    } catch {
-      toast.error("Could not download. Please try again.");
-    } finally {
-      setDownloading(false);
-    }
-  };
 
   const handleDelete = async () => {
     if (!token) return;
@@ -219,22 +191,13 @@ function TempEmailPage() {
                   Delete
                 </Button>
               </div>
-              {status === "active" || status === null ? (
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Accepts up to 100 messages. This address expires in{" "}
-                  <span className="text-foreground">
-                    {inbox.data?.found ? expiresIn(inbox.data.expiresAt) : "…"}
-                  </span>
-                  , after which it stops accepting mail.
-                </p>
-              ) : (
-                <p className="mt-3 text-xs text-muted-foreground">
-                  This address no longer accepts mail
-                  {status === "archived"
-                    ? " — it has expired or reached its 100-message cap."
-                    : "."}
-                </p>
-              )}
+              <p className="mt-3 text-xs text-muted-foreground">
+                Accepts up to 15 messages. This address expires in{" "}
+                <span className="text-foreground">
+                  {inbox.data?.found ? expiresIn(inbox.data.expiresAt) : "…"}
+                </span>
+                , after which it — and any mail it captured — is deleted automatically.
+              </p>
             </>
           ) : (
             <Button className="mt-5" onClick={startSession} disabled={creating}>
@@ -244,45 +207,9 @@ function TempEmailPage() {
           )}
         </section>
 
-        {status === "archived" ? (
-          <section className="card-surface mt-6 border-amber-500/30 bg-amber-500/5 p-5">
-            <div className="flex items-start gap-3">
-              <Archive className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-500" />
-              <div className="min-w-0">
-                <h2 className="text-sm font-semibold">This address has expired</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Here&apos;s the mail it captured before expiry ({messages.length} message
-                  {messages.length === 1 ? "" : "s"}). Downloading removes it from our servers
-                  permanently — you can only retrieve it once, and unclaimed data is purged 30 days
-                  after expiry.
-                </p>
-                <Button className="mt-3" size="sm" onClick={handleDownload} disabled={downloading}>
-                  {downloading ? <Loader2 className="animate-spin" /> : <Download />}
-                  Download JSON
-                </Button>
-              </div>
-            </div>
-          </section>
-        ) : null}
+        {/* <AdBanner /> */}
 
-        {status === "downloaded" ? (
-          <section className="card-surface mt-6 p-5">
-            <div className="flex items-start gap-3">
-              <Archive className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-              <div className="min-w-0">
-                <h2 className="text-sm font-semibold">Already downloaded</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  This inbox&apos;s mail was downloaded once and permanently deleted from our
-                  servers. It can&apos;t be retrieved again.
-                </p>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        <AdBanner />
-
-        <section className="mt-8" hidden={status === "downloaded"}>
+        <section className="mt-8">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <h2 className="min-w-0 truncate text-lg font-semibold">
               Messages{" "}
@@ -300,7 +227,7 @@ function TempEmailPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={!token || messages.length === 0 || status !== "active"}
+                disabled={!token || messages.length === 0}
                 onClick={async () => {
                   if (!token) return;
                   await clearInbox({ data: { token } });
@@ -425,15 +352,129 @@ function TempEmailPage() {
         <AdBanner />
 
         <p className="mt-8 text-xs text-muted-foreground">
-          Mail sent to your temporary address is stored so you can inspect it. After 7 days (or 100
-          messages, whichever comes first) the address stops accepting new mail, but captured
-          messages stay available for one JSON download — which then deletes them immediately.
-          Undownloaded data is purged automatically 30 days after expiry. This is a testing tool:
-          many signup forms actively reject known disposable-email domains, so it may not work as a
-          bypass for email verification. HTML mail renders in a sandboxed frame with scripts
-          disabled.
+          Mail sent to your temporary address is stored only so you can inspect it live. After 7
+          days (or 15 messages, whichever comes first) the address and everything it captured are
+          deleted automatically — there&apos;s no download step and no recovery window, so save
+          anything you need before then. This is a testing tool: many signup forms actively reject
+          known disposable-email domains, so it may not work as a bypass for email verification.
+          HTML mail renders in a sandboxed frame with scripts disabled.
         </p>
       </div>
+
+      <ContentSection title="What is a Temporary Email?">
+        <p>
+          A temporary email address is a disposable inbox you can hand out instead of your real one
+          — for signing up to a service you&apos;re only testing, checking what a transactional
+          email actually looks like, or keeping a throwaway address out of your main inbox entirely.
+          It works like any other address: mail sent to it is delivered and shows up here.
+        </p>
+        <p>
+          One of the most common uses is quickly testing your own app&apos;s flows — signup,
+          password reset, email verification — without burning a real inbox on every test run.
+          Generate an address, trigger the flow, and the email lands here in seconds.
+        </p>
+        <p>
+          Unlike the client-side formatters on this site, receiving real email requires a server to
+          accept the delivery, so this one is necessarily backed by temporary storage — the inbox is
+          disposable by design rather than by convenience.
+        </p>
+      </ContentSection>
+
+      <ContentSection title="Why use this Temporary Email">
+        <p>
+          The address is random-word based and unguessable — knowing it is what grants access to the
+          inbox, so it&apos;s generated with enough randomness that nobody can stumble onto or
+          brute-force your mail. The inbox stops accepting new mail after 7 days or 15 messages
+          (whichever comes first), at which point it — and everything it captured — is deleted
+          outright. There&apos;s no archive step and no recovery window: nothing about a disposable
+          inbox is meant to persist.
+        </p>
+        <p>
+          There&apos;s no signup, no account, and no limit on how many addresses you generate.
+          Messages appear live as they arrive, and you can delete an address outright the moment
+          you&apos;re done with it instead of waiting for it to expire.
+        </p>
+      </ContentSection>
+
+      <ContentSection title="What this tool doesn't do">
+        <p>
+          It&apos;s receive-only — there&apos;s no way to reply to or send mail from a generated
+          address, because the point is inspecting incoming delivery, not running a full mailbox.
+          Attachments are listed by filename and size so you can confirm one arrived, but attachment
+          content itself isn&apos;t viewable or downloadable here.
+        </p>
+        <p>
+          Addresses are randomly generated, not chosen — you can&apos;t reserve a specific local
+          part or a vanity address, and every address shares the same mail domain, which is exactly
+          the kind of domain some signup forms specifically block. If a form rejects the address
+          outright, that&apos;s the form&apos;s disposable-domain filter working as intended, not a
+          bug here.
+        </p>
+      </ContentSection>
+
+      <AdBanner />
+
+      <ContentSection title="How to use it">
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            Press <strong>Generate my email address</strong> above and copy it.
+          </li>
+          <li>
+            Use it to sign up for a test account, trigger a verification email, or have someone send
+            it a test email.
+          </li>
+          <li>Incoming mail appears in the message list within a few seconds.</li>
+          <li>
+            Select a message to read its text or HTML body; any attachments are listed by filename
+            and size (attachment content isn&apos;t currently viewable or downloadable here).
+          </li>
+          <li>
+            Press <strong>Delete</strong> at any point to discard the address immediately —
+            otherwise it&apos;s deleted automatically, along with anything it captured, once it
+            expires or hits the message cap.
+          </li>
+        </ol>
+      </ContentSection>
+
+      <RelatedTools exclude="/temp-email" />
+
+      <AdBanner />
+
+      <FaqSection
+        title="Temporary Email FAQ"
+        items={[
+          {
+            q: "Is my data sent to a server?",
+            a: "Yes — receiving email requires something listening for the delivery, so captured messages are stored temporarily on the server rather than staying purely in your browser.",
+          },
+          {
+            q: "How long does the address stay active?",
+            a: "Up to 7 days or 15 captured messages, whichever comes first.",
+          },
+          {
+            q: "What happens when the address expires?",
+            a: "It's deleted automatically — the address and every message it captured — with no download step and no way to recover it afterward. Save anything you need from a message before expiry.",
+          },
+          {
+            q: "Can I delete an address before it expires?",
+            a: "Yes — press Delete next to the address. It stops accepting mail immediately and any captured messages are deleted permanently, with no way to recover them afterward.",
+          },
+          {
+            q: "Can I use this to test my app's signup or verification flow?",
+            a: "Yes — that's one of the most common uses. Generate an address, point your app's signup or verification email at it, and the message shows up here within a few seconds so you can inspect exactly what was sent.",
+          },
+          {
+            q: "Can I use this to bypass email verification?",
+            a: "You can try, but many signup forms actively reject known disposable-email domains, so it isn't reliable for that. This tool is built for testing what your own transactional email looks like, not for evading verification.",
+          },
+          {
+            q: "Is there a usage limit or cost?",
+            a: "No signup and no cost. You can generate as many addresses as you like; each one is independently capped at 7 days / 15 messages.",
+          },
+        ]}
+      />
+
+      <AdBanner />
     </AdRailLayout>
   );
 }

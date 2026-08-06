@@ -40,7 +40,7 @@ function FaqPage() {
         items={[
           {
             q: "Is a2zutil.dev really free?",
-            a: "Yes — every tool, with no trial and no premium tier.",
+            a: "Yes — every tool currently on the site is free to use, with no trial and no signup.",
           },
           {
             q: "Do I need an account?",
@@ -68,7 +68,7 @@ function FaqPage() {
           },
           {
             q: "How do I suggest a tool?",
-            a: "Tools are prioritised by how often developers need them. A JWT decoder and Unix timestamp converter are already in progress.",
+            a: "Email it in via the contact page. Tools are prioritised by how often developers need them — a JWT decoder and Unix timestamp converter are already in progress.",
           },
         ]}
       />

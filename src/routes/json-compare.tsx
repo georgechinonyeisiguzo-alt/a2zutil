@@ -331,6 +331,33 @@ function JsonComparePage() {
         </p>
       </ContentSection>
 
+      <ContentSection title="Reading the diff correctly">
+        <p>
+          Arrays are compared by index, not by matching similar objects together — this is the
+          single most important thing to know when reading array diffs. If an array of objects gets
+          reordered but no individual object actually changed, every index still shows as
+          &quot;changed&quot;, because the object now sitting at index 2 is being compared against
+          whatever used to be at index 2, not matched up with its old self elsewhere in the array.
+          That&apos;s not a bug in the diff — it&apos;s an accurate description of what changed
+          positionally — but it can look alarming for a change that&apos;s really just a re-sort.
+        </p>
+        <p>
+          A type change and a value change look similar but mean different things: the string{" "}
+          <code>&quot;1&quot;</code> and the number <code>1</code> are different values in JSON even
+          though they&apos;d compare equal with loose equality in JavaScript, and this tool reports
+          that as a real change — which matters most when comparing a response before and after an
+          API started returning numeric IDs as strings, a change that&apos;s easy to miss by eye but
+          breaks strict-equality checks downstream.
+        </p>
+        <p>
+          A key that&apos;s present with a value of <code>null</code> is reported differently from a
+          key that&apos;s absent entirely — the former is a &quot;changed&quot; entry (old value to{" "}
+          <code>null</code>, or vice versa), the latter is &quot;added&quot; or &quot;removed&quot;.
+          That distinction matters for APIs where a field being explicitly nulled and a field being
+          omitted mean genuinely different things to the client consuming it.
+        </p>
+      </ContentSection>
+
       <AdBanner />
 
       <ContentSection title="How to use it">

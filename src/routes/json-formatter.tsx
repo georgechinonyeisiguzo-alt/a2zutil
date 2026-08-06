@@ -211,6 +211,36 @@ function JsonFormatterPage() {
         </p>
       </ContentSection>
 
+      <ContentSection title="Common JSON errors, decoded">
+        <p>
+          A trailing comma after the last item in an object or array — easy to leave behind after
+          deleting a field — is valid in JavaScript object literals but not in strict JSON, and is
+          one of the most common validation failures for hand-edited config files. The error points
+          at the comma or the character after it, not at the field you actually meant to remove.
+        </p>
+        <p>
+          Unquoted keys and single-quoted strings are the other frequent source: JSON requires
+          double quotes around every key and every string value, no exceptions, even though
+          JavaScript itself is far more permissive. A payload copy-pasted out of JavaScript source
+          code — an object literal rather than a JSON document — will fail validation for exactly
+          this reason, and the fix is usually mechanical rather than a real data problem.
+        </p>
+        <p>
+          Duplicate keys are a quieter issue because they don&apos;t fail validation at all — the
+          JSON spec doesn&apos;t forbid them, and most parsers, including the browser&apos;s,
+          silently keep the last occurrence and discard the earlier one. If a formatted document has
+          fewer effective fields than you expect, scanning for an accidentally duplicated key is
+          worth doing even though the formatter won&apos;t flag it as an error.
+        </p>
+        <p>
+          <code>NaN</code>, <code>Infinity</code> and <code>undefined</code> are valid JavaScript
+          but not valid JSON — a value serialized from a JavaScript number that happened to be{" "}
+          <code>NaN</code> (a failed calculation, for instance) produces invalid JSON on the way
+          out, and it&apos;s a value worth explicitly checking for in code that generates the JSON
+          to begin with, since re-parsing it will fail downstream rather than at the source.
+        </p>
+      </ContentSection>
+
       <AdBanner />
 
       <ContentSection title="How to use it">

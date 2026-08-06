@@ -253,8 +253,38 @@ function TextTransformPage() {
       <ContentSection title="Why use this tool">
         <p>
           Doing this by hand in a text editor means several passes of find-and-replace and manual
-          dedupe. This tool applies every option live as you type, so you can see the result update
-          and copy it the moment it looks right — entirely in your browser.
+          dedupe — trim trailing spaces, delete blank lines one at a time, eyeball the list for
+          duplicates, then wrap each line in quotes before joining. This tool applies every option
+          live as you type, so you can see the result update and copy it the moment it looks right —
+          entirely in your browser, so a pasted list of internal usernames or account IDs never
+          leaves the page.
+        </p>
+        <p>
+          A few concrete shapes this covers: pasting a spreadsheet column of IDs and turning it into
+          a SQL <code>IN (&apos;id1&apos;, &apos;id2&apos;, &apos;id3&apos;)</code> clause with
+          single-quote wrapping and a comma separator; turning a list of feature flags into a
+          JSON-style array with double quotes and a <code>[</code>/<code>]</code> prefix and suffix;
+          or collapsing a multi-line list of file paths into a single space-separated string for a
+          shell command that takes several arguments. The reverse direction is just as common — a
+          comma-separated value pulled from a config file or an API response, split back into one
+          item per line to paste into a spreadsheet or review one at a time.
+        </p>
+      </ContentSection>
+
+      <ContentSection title="Dedupe and sort behavior">
+        <p>
+          Dedupe compares exact string equality after trimming (if trim is on), and it is
+          case-sensitive — <code>Apple</code> and <code>apple</code> are treated as different items
+          and both survive deduping. If a list is coming from inconsistent manual entry and needs
+          case-insensitive deduping, lowercase everything first with a find-and-replace or another
+          tool, then dedupe here.
+        </p>
+        <p>
+          Sorting is locale-aware with numeric awareness, meaning it does a natural sort rather than
+          a strict character-by-character one — <code>item2</code> sorts before <code>item10</code>,
+          where a naive lexicographic sort would put <code>item10</code> first because the character{" "}
+          <code>1</code> comes before <code>2</code>. This matters most for lists that mix words and
+          numbers, like version strings or numbered test cases.
         </p>
       </ContentSection>
 

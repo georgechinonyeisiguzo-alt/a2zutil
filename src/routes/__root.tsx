@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "../components/site/Header";
 import { Footer } from "../components/site/Footer";
+import { ToolRequestButton } from "../components/site/ToolRequestButton";
 import { Toaster } from "../components/ui/sonner";
 import { ADSENSE_CLIENT_ID } from "../components/ads/AdSlot";
 import { FEATURES } from "../lib/feature-flags";
@@ -90,7 +91,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:site_name", content: "a2zutil.dev" },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/og-image.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "a2zutil.dev — free developer tools" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/og-image.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -150,6 +156,7 @@ function RootComponent() {
         </main>
         <Footer />
       </div>
+      <ToolRequestButton />
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

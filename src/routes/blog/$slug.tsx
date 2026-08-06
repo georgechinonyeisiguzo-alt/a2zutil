@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
-import { blogPosts, getBlogPostBySlug } from "@/lib/blog-posts";
+import { getBlogPostBySlug, visibleBlogPosts } from "@/lib/blog-posts";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: ({ params }) => {
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function BlogPostPage() {
   const post = Route.useLoaderData();
-  const related = blogPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const related = visibleBlogPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",

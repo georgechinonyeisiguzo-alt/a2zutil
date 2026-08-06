@@ -11,6 +11,7 @@ import { isRouteEnabled } from "@/lib/feature-flags";
 
 const allPrimaryLinks = [
   { to: "/json-formatter", label: "JSON" },
+  { to: "/temp-email", label: "Temp Email" },
   { to: "/bin-checker", label: "BIN Checker" },
   { to: "/webhook-receiver", label: "Webhook" },
 ] as const;
@@ -21,7 +22,6 @@ const allMoreLinks = [
   { to: "/text-transform", label: "Text Transform" },
   { to: "/json-csv-converter", label: "JSON ↔ CSV" },
   { to: "/json-compare", label: "JSON Compare" },
-  { to: "/temp-email", label: "Temp Email" },
   { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
 ] as const;
