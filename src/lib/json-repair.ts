@@ -4,7 +4,8 @@
  * of JavaScript source: unquoted/single-quoted keys, unquoted bareword
  * string values (`{email:george@mail.com}`), unquoted barewords containing
  * spaces or colons (`{msg:Invalid Card Number}`, `{url:http://host/path}`),
- * omitted values (`{a:,b:2}`), single-quoted strings, trailing commas,
+ * unquoted values that merely look numeric at the start (a UUID like
+ * `550e8400-e29b-...`), omitted values (`{a:,b:2}`), single-quoted strings, trailing commas,
  * // and /* *\/ comments, and Python/JS literal spellings
  * (True/False/None/NaN/Infinity/undefined). It is a strict superset of JSON
  * — anything `JSON.parse` accepts, this accepts too — so callers should try
@@ -42,6 +43,30 @@ function tokenize(input: string): Token[] {
   const tokens: Token[] = [];
   const n = input.length;
   let i = 0;
+
+  // Scans an unquoted bareword from `start`, e.g. an unquoted key, a raw
+  // value like `george@mail.com`, or a UUID like `550e8400-...`. Runs until
+  // whitespace or a structural/quote character, except `://` (a URL scheme
+  // separator) is kept inside the word — stopping there would tokenize a
+  // bare `//` right after a `:`, which the next loop iteration would
+  // misread as a line comment and use to silently swallow the rest of the
+  // input.
+  function scanBareword(start: number): number {
+    let j = start;
+    while (j < n) {
+      const c = input.charAt(j);
+      if (!BAREWORD_STOP.has(c)) {
+        j++;
+        continue;
+      }
+      if (c === ":" && input.charAt(j + 1) === "/" && input.charAt(j + 2) === "/") {
+        j += 3;
+        continue;
+      }
+      break;
+    }
+    return j;
+  }
 
   while (i < n) {
     const ch = input.charAt(i);
@@ -134,50 +159,43 @@ function tokenize(input: string): Token[] {
       (ch === "." && DIGIT.test(input.charAt(i + 1)))
     ) {
       const start = i;
-      if (ch === "-" || ch === "+") i++;
-      while (i < n && DIGIT.test(input.charAt(i))) i++;
-      if (input.charAt(i) === ".") {
-        i++;
-        while (i < n && DIGIT.test(input.charAt(i))) i++;
+      let j = i;
+      if (ch === "-" || ch === "+") j++;
+      while (j < n && DIGIT.test(input.charAt(j))) j++;
+      if (input.charAt(j) === ".") {
+        j++;
+        while (j < n && DIGIT.test(input.charAt(j))) j++;
       }
-      if (input.charAt(i) === "e" || input.charAt(i) === "E") {
-        i++;
-        if (input.charAt(i) === "+" || input.charAt(i) === "-") i++;
-        while (i < n && DIGIT.test(input.charAt(i))) i++;
+      if (input.charAt(j) === "e" || input.charAt(j) === "E") {
+        j++;
+        if (input.charAt(j) === "+" || input.charAt(j) === "-") j++;
+        while (j < n && DIGIT.test(input.charAt(j))) j++;
       }
-      const raw = input.slice(start, i);
+      const raw = input.slice(start, j);
       const num = Number(raw);
-      if (raw === "" || raw === "-" || raw === "+" || Number.isNaN(num)) {
-        throw new JsonRepairError(`Invalid number "${raw}" at position ${start}`);
+      // A number token must end at a real boundary. If it instead runs
+      // straight into more bareword characters — e.g. a UUID segment like
+      // `550e8400-e29b-...`, which looks like `550` + exponent `e8400` to
+      // the scan above, then hits a bare `-` — this was never a standalone
+      // number. Re-scan the whole span as a bareword instead.
+      const atBoundary = j >= n || BAREWORD_STOP.has(input.charAt(j));
+      if (atBoundary && raw !== "" && raw !== "-" && raw !== "+" && !Number.isNaN(num)) {
+        i = j;
+        tokens.push({ type: "number", value: num, pos: start });
+        continue;
       }
-      tokens.push({ type: "number", value: num, pos: start });
+      i = scanBareword(start);
+      if (i === start) throw new JsonRepairError(`Unexpected character "${ch}" at position ${i}`);
+      tokens.push({ type: "word", value: input.slice(start, i), pos: start });
       continue;
     }
 
     // Catch-all: an unquoted bareword, e.g. an unquoted key or a raw value
-    // like `george@mail.com`. Runs until whitespace or a structural/quote
-    // character; parseValue() below treats anything that isn't a known
-    // literal (true/false/null/...) as a raw string.
+    // like `george@mail.com`. parseValue() below treats anything that isn't
+    // a known literal (true/false/null/...) as a raw string.
     {
       const start = i;
-      while (i < n) {
-        const c = input.charAt(i);
-        if (!BAREWORD_STOP.has(c)) {
-          i++;
-          continue;
-        }
-        // `://` (a URL scheme separator, e.g. `http://host`) is kept inside
-        // the bareword rather than stopping at `:`. This matters beyond
-        // just keeping the URL as one token: if we stopped here, the `//`
-        // would be tokenized on its own right after a bare `:`, and the
-        // very next loop iteration would misread it as a `//` line comment
-        // — silently swallowing the rest of the input.
-        if (c === ":" && input.charAt(i + 1) === "/" && input.charAt(i + 2) === "/") {
-          i += 3;
-          continue;
-        }
-        break;
-      }
+      i = scanBareword(start);
       if (i === start) throw new JsonRepairError(`Unexpected character "${ch}" at position ${i}`);
       tokens.push({ type: "word", value: input.slice(start, i), pos: start });
       continue;
