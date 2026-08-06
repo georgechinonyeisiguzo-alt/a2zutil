@@ -355,7 +355,7 @@ function WebhookReceiverPage() {
                 <p className="mt-1 text-sm text-muted-foreground">
                   Here&apos;s the data it captured before expiry ({requests.length} request
                   {requests.length === 1 ? "" : "s"}). Downloading removes it from our servers
-                  permanently — you can only retrieve it once, and unclaimed data is purged 30 days
+                  permanently — you can only retrieve it once, and unclaimed data is purged 7 days
                   after expiry.
                 </p>
                 <Button className="mt-3" size="sm" onClick={handleDownload} disabled={downloading}>
@@ -547,12 +547,13 @@ function WebhookReceiverPage() {
         <AdBanner maxWidthClassName="max-w-5xl" />
 
         <p className="mt-8 text-xs text-muted-foreground">
-          Requests sent to your temporary URL are stored so you can inspect them. After 7 days (or
-          100 requests, whichever comes first) the URL stops accepting new requests, but captured
-          data stays available for one JSON download — which then deletes it immediately.
-          Undownloaded data is purged automatically 30 days after expiry. Use test events only —
-          never point a production webhook carrying real customer data here. Authorization and
-          cookie headers are redacted on arrival.
+          Requests sent to your temporary URL are stored so you can inspect them — method, path,
+          query string, headers, body and the sending IP address. After 7 days (or 100 requests,
+          whichever comes first) the URL stops accepting new requests, but captured data stays
+          available for one JSON download — which then deletes it immediately. Undownloaded data is
+          purged automatically 7 days after expiry. Authorization, Cookie, Proxy-Authorization,
+          X-Api-Key and X-Auth-Token headers are redacted the instant a request arrives; the body
+          itself is stored and shown exactly as received, so avoid sending real secrets in it.
         </p>
       </div>
 
@@ -577,11 +578,13 @@ function WebhookReceiverPage() {
         <p>
           Unlike a purely client-side tool, capturing deliveries has to happen server-side —
           there&apos;s no way to receive an HTTP request without something listening for it. That
-          data is treated as disposable: Authorization and cookie headers are redacted the moment a
-          request arrives, the URL stops accepting new deliveries after 7 days or 100 requests
-          (whichever comes first), and the captured data can be retrieved exactly once as a JSON
-          download, which deletes it immediately afterward. Anything never claimed is purged
-          automatically 30 days after expiry, so nothing lingers indefinitely.
+          data is treated as disposable: Authorization, Cookie, Proxy-Authorization, X-Api-Key and
+          X-Auth-Token headers are redacted the moment a request arrives, while everything else —
+          method, path, query string, body and the sending IP address — is stored exactly as
+          received so you can inspect it faithfully. The URL stops accepting new deliveries after 7
+          days or 100 requests (whichever comes first), and the captured data can be retrieved
+          exactly once as a JSON download, which deletes it immediately afterward. Anything never
+          claimed is purged automatically 7 days after expiry, so nothing lingers indefinitely.
         </p>
         <p>
           There&apos;s no signup, no account, and no limit on how many URLs you generate. The
@@ -653,7 +656,7 @@ function WebhookReceiverPage() {
         items={[
           {
             q: "Is my data sent to a server?",
-            a: "Yes — receiving an HTTP request from an external service requires something listening for it, so captured requests are stored temporarily on the server rather than staying purely in your browser. Authorization and cookie headers are redacted the instant a request arrives.",
+            a: "Yes — receiving an HTTP request from an external service requires something listening for it, so captured requests (method, path, query string, headers, body and the sending IP address) are stored temporarily on the server rather than staying purely in your browser. Authorization, Cookie, Proxy-Authorization, X-Api-Key and X-Auth-Token headers are redacted the instant a request arrives; the body itself is stored and shown exactly as received, so avoid sending real secrets in it.",
           },
           {
             q: "How long does the URL stay active?",
@@ -665,11 +668,7 @@ function WebhookReceiverPage() {
           },
           {
             q: "What happens to data nobody downloads?",
-            a: "It's purged automatically 30 days after the URL expires, whether or not anyone ever comes back for it.",
-          },
-          {
-            q: "How do Stripe, GitHub or payment-gateway webhooks show up here?",
-            a: "Stripe signs requests with a Stripe-Signature header; GitHub sends X-GitHub-Event and an X-Hub-Signature-256 HMAC. Payment gateways like Flutterwave or Paystack often post status as query parameters, a JSON body, or both — check both the Query params and Body sections of a captured request, since providers vary.",
+            a: "It's purged automatically 7 days after the URL expires, whether or not anyone ever comes back for it.",
           },
           {
             q: "Can I compare a captured payload against what I expected?",
