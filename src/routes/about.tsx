@@ -62,9 +62,7 @@ function AboutPage() {
 
       <ContentSection title="What is next">
         <p>
-          A JWT decoder, a Unix timestamp converter and a regex tester are the next tools in the
-          queue. The bar for adding one is simple: it should be something a developer needs several
-          times a week, and it should work without an account.
+          Stay tuned
         </p>
       </ContentSection>
 
