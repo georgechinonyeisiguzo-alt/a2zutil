@@ -65,10 +65,11 @@ function PrivacyPage() {
         <p>
           The Webhook is the other tool that stores data on our servers: it issues a temporary URL
           and stores the requests delivered to it — method, path, query string, headers, body and
-          originating IP address — so they can be shown back to you. Authorization and cookie
-          headers are redacted before storage. Sessions accept new requests for 7 days (or up to 100
-          requests, whichever comes first), and you can clear the history at any time. Undownloaded
-          data is purged automatically 30 days after a session expires.
+          originating IP address — so they can be shown back to you. Authorization, Cookie,
+          Proxy-Authorization, X-Api-Key and X-Auth-Token headers are redacted before storage; the
+          body itself is stored exactly as received. Sessions accept new requests for 7 days (or up
+          to 100 requests, whichever comes first), and you can clear the history at any time.
+          Undownloaded data is purged automatically 7 days after a session expires.
         </p>
       </ContentSection>
 

@@ -1,8 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getRequestIP } from "@tanstack/react-start/server";
 import { FEATURES } from "@/lib/feature-flags";
 import { logger } from "@/lib/logger";
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/**
+ * Headers that commonly carry credentials. Captured requests are stored
+ * verbatim for inspection, but these values are never persisted — only that
+ * the header was present.
+ */
+const REDACTED_HEADERS =
+  /^(cookie|set-cookie|authorization|proxy-authorization|x-api-key|x-auth-token)$/i;
 
 /**
  * A GET with no query string and no body carries nothing to capture — it's
@@ -72,7 +81,7 @@ async function capture(request: Request, token: string) {
 
   const headers: Record<string, string> = {};
   request.headers.forEach((value, key) => {
-    const redacted = /^(cookie|authorization)$/i.test(key);
+    const redacted = REDACTED_HEADERS.test(key);
     headers[key] = redacted ? "[redacted]" : value.slice(0, 2000);
   });
 
@@ -83,10 +92,7 @@ async function capture(request: Request, token: string) {
     p_query: url.search,
     p_headers: headers,
     p_body: body,
-    p_source_ip:
-      request.headers.get("cf-connecting-ip") ??
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      null,
+    p_source_ip: getRequestIP({ xForwardedFor: true }) ?? null,
   });
   if (error) {
     logger.error("webhook.capture_failed", { err: error, token, method: request.method });

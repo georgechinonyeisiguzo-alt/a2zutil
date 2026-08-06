@@ -50,10 +50,6 @@ Config goes through `@lovable.dev/vite-tanstack-config`, which already wires Tan
 
 ESLint (`eslint.config.js`) + Prettier (100 col, double quotes, trailing commas — `.prettierrc`). Baseline as of 2026-08-04: **288 pre-existing lint errors**, almost all pre-existing Prettier formatting debt unrelated to any single change. When checking whether a change introduced new lint problems, compare the error count before/after rather than expecting zero.
 
-## Git / Lovable
-
-This repo is connected to Lovable (see `AGENTS.md`). Never force-push, rebase, or amend/squash commits already pushed to the synced branch — it desyncs Lovable's editor history and can lose the user's project history there.
-
 ## Env vars
 
 Supabase: `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` (server-only) and `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` (client-exposed) — see `.env.example`. Plain `process.env` / `import.meta.env`, no platform-specific bindings.

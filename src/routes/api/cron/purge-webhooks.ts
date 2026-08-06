@@ -3,7 +3,7 @@ import { logger } from "@/lib/logger";
 
 /**
  * Daily hard-cutoff sweep: deletes webhook_sessions (cascading to their
- * webhook_requests) 30 days past expiry, whether or not they were ever
+ * webhook_requests) 7 days past expiry, whether or not they were ever
  * downloaded, and prunes bin_lookup_cache entries past their 30-day TTL.
  * Triggered by Vercel Cron (see vercel.json); Vercel signs cron-triggered
  * requests with `Authorization: Bearer $CRON_SECRET`.
