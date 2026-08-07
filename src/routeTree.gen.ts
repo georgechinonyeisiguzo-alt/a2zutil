@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as Base64EncodeDecodeRouteImport } from './routes/base64-encode-decode'
 import { Route as BinCheckerRouteImport } from './routes/bin-checker'
+import { Route as CaseConverterRouteImport } from './routes/case-converter'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as FindReplaceRouteImport } from './routes/find-replace'
 import { Route as JsonCompareRouteImport } from './routes/json-compare'
 import { Route as JsonCsvConverterRouteImport } from './routes/json-csv-converter'
 import { Route as JsonFormatterRouteImport } from './routes/json-formatter'
@@ -25,6 +28,8 @@ import { Route as StringIdFormatterRouteImport } from './routes/string-id-format
 import { Route as TempEmailRouteImport } from './routes/temp-email'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TextTransformRouteImport } from './routes/text-transform'
+import { Route as UrlEncoderDecoderRouteImport } from './routes/url-encoder-decoder'
+import { Route as UuidGeneratorRouteImport } from './routes/uuid-generator'
 import { Route as WebhookRouteImport } from './routes/webhook'
 import { Route as WebhookReceiverRouteImport } from './routes/webhook-receiver'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
@@ -46,9 +51,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Base64EncodeDecodeRoute = Base64EncodeDecodeRouteImport.update({
+  id: '/base64-encode-decode',
+  path: '/base64-encode-decode',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BinCheckerRoute = BinCheckerRouteImport.update({
   id: '/bin-checker',
   path: '/bin-checker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseConverterRoute = CaseConverterRouteImport.update({
+  id: '/case-converter',
+  path: '/case-converter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -59,6 +74,11 @@ const ContactRoute = ContactRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FindReplaceRoute = FindReplaceRouteImport.update({
+  id: '/find-replace',
+  path: '/find-replace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JsonCompareRoute = JsonCompareRouteImport.update({
@@ -116,6 +136,16 @@ const TextTransformRoute = TextTransformRouteImport.update({
   path: '/text-transform',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UrlEncoderDecoderRoute = UrlEncoderDecoderRouteImport.update({
+  id: '/url-encoder-decoder',
+  path: '/url-encoder-decoder',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UuidGeneratorRoute = UuidGeneratorRouteImport.update({
+  id: '/uuid-generator',
+  path: '/uuid-generator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WebhookRoute = WebhookRouteImport.update({
   id: '/webhook',
   path: '/webhook',
@@ -171,9 +201,12 @@ const ApiPublicMailInboundRoute = ApiPublicMailInboundRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/base64-encode-decode': typeof Base64EncodeDecodeRoute
   '/bin-checker': typeof BinCheckerRoute
+  '/case-converter': typeof CaseConverterRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/find-replace': typeof FindReplaceRoute
   '/json-compare': typeof JsonCompareRoute
   '/json-csv-converter': typeof JsonCsvConverterRoute
   '/json-formatter': typeof JsonFormatterRoute
@@ -185,6 +218,8 @@ export interface FileRoutesByFullPath {
   '/temp-email': typeof TempEmailRoute
   '/terms': typeof TermsRoute
   '/text-transform': typeof TextTransformRoute
+  '/url-encoder-decoder': typeof UrlEncoderDecoderRoute
+  '/uuid-generator': typeof UuidGeneratorRoute
   '/webhook': typeof WebhookRoute
   '/webhook-receiver': typeof WebhookReceiverRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -199,9 +234,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/base64-encode-decode': typeof Base64EncodeDecodeRoute
   '/bin-checker': typeof BinCheckerRoute
+  '/case-converter': typeof CaseConverterRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/find-replace': typeof FindReplaceRoute
   '/json-compare': typeof JsonCompareRoute
   '/json-csv-converter': typeof JsonCsvConverterRoute
   '/json-formatter': typeof JsonFormatterRoute
@@ -213,6 +251,8 @@ export interface FileRoutesByTo {
   '/temp-email': typeof TempEmailRoute
   '/terms': typeof TermsRoute
   '/text-transform': typeof TextTransformRoute
+  '/url-encoder-decoder': typeof UrlEncoderDecoderRoute
+  '/uuid-generator': typeof UuidGeneratorRoute
   '/webhook': typeof WebhookRoute
   '/webhook-receiver': typeof WebhookReceiverRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -228,9 +268,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/base64-encode-decode': typeof Base64EncodeDecodeRoute
   '/bin-checker': typeof BinCheckerRoute
+  '/case-converter': typeof CaseConverterRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/find-replace': typeof FindReplaceRoute
   '/json-compare': typeof JsonCompareRoute
   '/json-csv-converter': typeof JsonCsvConverterRoute
   '/json-formatter': typeof JsonFormatterRoute
@@ -242,6 +285,8 @@ export interface FileRoutesById {
   '/temp-email': typeof TempEmailRoute
   '/terms': typeof TermsRoute
   '/text-transform': typeof TextTransformRoute
+  '/url-encoder-decoder': typeof UrlEncoderDecoderRoute
+  '/uuid-generator': typeof UuidGeneratorRoute
   '/webhook': typeof WebhookRoute
   '/webhook-receiver': typeof WebhookReceiverRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -258,9 +303,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/base64-encode-decode'
     | '/bin-checker'
+    | '/case-converter'
     | '/contact'
     | '/faq'
+    | '/find-replace'
     | '/json-compare'
     | '/json-csv-converter'
     | '/json-formatter'
@@ -272,6 +320,8 @@ export interface FileRouteTypes {
     | '/temp-email'
     | '/terms'
     | '/text-transform'
+    | '/url-encoder-decoder'
+    | '/uuid-generator'
     | '/webhook'
     | '/webhook-receiver'
     | '/blog/$slug'
@@ -286,9 +336,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/base64-encode-decode'
     | '/bin-checker'
+    | '/case-converter'
     | '/contact'
     | '/faq'
+    | '/find-replace'
     | '/json-compare'
     | '/json-csv-converter'
     | '/json-formatter'
@@ -300,6 +353,8 @@ export interface FileRouteTypes {
     | '/temp-email'
     | '/terms'
     | '/text-transform'
+    | '/url-encoder-decoder'
+    | '/uuid-generator'
     | '/webhook'
     | '/webhook-receiver'
     | '/blog/$slug'
@@ -314,9 +369,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/base64-encode-decode'
     | '/bin-checker'
+    | '/case-converter'
     | '/contact'
     | '/faq'
+    | '/find-replace'
     | '/json-compare'
     | '/json-csv-converter'
     | '/json-formatter'
@@ -328,6 +386,8 @@ export interface FileRouteTypes {
     | '/temp-email'
     | '/terms'
     | '/text-transform'
+    | '/url-encoder-decoder'
+    | '/uuid-generator'
     | '/webhook'
     | '/webhook-receiver'
     | '/blog/$slug'
@@ -343,9 +403,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  Base64EncodeDecodeRoute: typeof Base64EncodeDecodeRoute
   BinCheckerRoute: typeof BinCheckerRoute
+  CaseConverterRoute: typeof CaseConverterRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
+  FindReplaceRoute: typeof FindReplaceRoute
   JsonCompareRoute: typeof JsonCompareRoute
   JsonCsvConverterRoute: typeof JsonCsvConverterRoute
   JsonFormatterRoute: typeof JsonFormatterRoute
@@ -357,6 +420,8 @@ export interface RootRouteChildren {
   TempEmailRoute: typeof TempEmailRoute
   TermsRoute: typeof TermsRoute
   TextTransformRoute: typeof TextTransformRoute
+  UrlEncoderDecoderRoute: typeof UrlEncoderDecoderRoute
+  UuidGeneratorRoute: typeof UuidGeneratorRoute
   WebhookRoute: typeof WebhookRoute
   WebhookReceiverRoute: typeof WebhookReceiverRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -385,11 +450,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/base64-encode-decode': {
+      id: '/base64-encode-decode'
+      path: '/base64-encode-decode'
+      fullPath: '/base64-encode-decode'
+      preLoaderRoute: typeof Base64EncodeDecodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bin-checker': {
       id: '/bin-checker'
       path: '/bin-checker'
       fullPath: '/bin-checker'
       preLoaderRoute: typeof BinCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case-converter': {
+      id: '/case-converter'
+      path: '/case-converter'
+      fullPath: '/case-converter'
+      preLoaderRoute: typeof CaseConverterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -404,6 +483,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/find-replace': {
+      id: '/find-replace'
+      path: '/find-replace'
+      fullPath: '/find-replace'
+      preLoaderRoute: typeof FindReplaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/json-compare': {
@@ -483,6 +569,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TextTransformRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/url-encoder-decoder': {
+      id: '/url-encoder-decoder'
+      path: '/url-encoder-decoder'
+      fullPath: '/url-encoder-decoder'
+      preLoaderRoute: typeof UrlEncoderDecoderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/uuid-generator': {
+      id: '/uuid-generator'
+      path: '/uuid-generator'
+      fullPath: '/uuid-generator'
+      preLoaderRoute: typeof UuidGeneratorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/webhook': {
       id: '/webhook'
       path: '/webhook'
@@ -559,9 +659,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  Base64EncodeDecodeRoute: Base64EncodeDecodeRoute,
   BinCheckerRoute: BinCheckerRoute,
+  CaseConverterRoute: CaseConverterRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
+  FindReplaceRoute: FindReplaceRoute,
   JsonCompareRoute: JsonCompareRoute,
   JsonCsvConverterRoute: JsonCsvConverterRoute,
   JsonFormatterRoute: JsonFormatterRoute,
@@ -573,6 +676,8 @@ const rootRouteChildren: RootRouteChildren = {
   TempEmailRoute: TempEmailRoute,
   TermsRoute: TermsRoute,
   TextTransformRoute: TextTransformRoute,
+  UrlEncoderDecoderRoute: UrlEncoderDecoderRoute,
+  UuidGeneratorRoute: UuidGeneratorRoute,
   WebhookRoute: WebhookRoute,
   WebhookReceiverRoute: WebhookReceiverRoute,
   BlogSlugRoute: BlogSlugRoute,

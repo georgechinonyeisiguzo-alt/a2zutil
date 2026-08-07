@@ -4,7 +4,13 @@ import { FEATURES } from "@/lib/feature-flags";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyButton } from "@/components/tools/CopyButton";
-import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components/tools/ToolPage";
+import {
+  ContentSection,
+  FaqSection,
+  HowToUse,
+  RelatedTools,
+  ToolHero,
+} from "@/components/tools/ToolPage";
 import { formatSql, minifySql, type SqlCase } from "@/lib/sql-format";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
@@ -14,7 +20,7 @@ export const Route = createFileRoute("/sql-formatter")({
   },
   head: ({ match }) => ({
     meta: [
-      { title: "SQL Formatter & Query Beautifier — a2zutil.dev" },
+      { title: "Free Online SQL Formatter & Query Beautifier — a2zutil.dev" },
       {
         name: "description",
         content:
@@ -26,8 +32,8 @@ export const Route = createFileRoute("/sql-formatter")({
         content:
           "Beautify and minify SQL queries with keyword casing options — free, private, no signup.",
       },
-      { property: "og:url", content: "/sql-formatter" },
-      { property: "og:type", content: "article" },
+      { property: "og:url", content: `${match.context.origin}/sql-formatter` },
+      { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/sql-formatter` }],
   }),
@@ -94,6 +100,22 @@ function SqlFormatterPage() {
           </Button>
         </div>
 
+        <HowToUse
+          steps={[
+            "Paste your SQL query into the left panel.",
+            "Choose whether keywords should be uppercased, lowercased, or left as-is.",
+            "Pick an indent width of two or four spaces.",
+            <>
+              Press <strong>Format</strong> to beautify, or <strong>Minify</strong> to collapse the
+              query onto one line.
+            </>,
+            <>
+              Press <strong>Copy</strong> to grab the result, or <strong>Clear</strong> to reset
+              both panels.
+            </>,
+          ]}
+        />
+
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div className="card-surface flex min-h-[22rem] flex-col p-3">
             <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">Query</p>
@@ -102,7 +124,7 @@ function SqlFormatterPage() {
               onChange={(e) => setInput(e.target.value)}
               spellCheck={false}
               placeholder="SELECT * FROM users WHERE …"
-              className="min-h-[18rem] flex-1 resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
+              className="min-h-[18rem] flex-1 resize-none min-[480px]:resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
             />
           </div>
           <div className="card-surface flex min-h-[22rem] flex-col p-3">
@@ -111,7 +133,15 @@ function SqlFormatterPage() {
               <CopyButton value={output} />
             </div>
             <pre className="flex-1 overflow-auto rounded-md bg-background p-3 font-mono text-sm whitespace-pre-wrap break-words">
-              <code>{output}</code>
+              <code>
+                {output ? (
+                  output
+                ) : (
+                  <span className="text-muted-foreground">
+                    Click Format or Minify to see the result here.
+                  </span>
+                )}
+              </code>
             </pre>
           </div>
         </div>
@@ -157,12 +187,18 @@ function SqlFormatterPage() {
       </ContentSection>
 
       <ContentSection title="What formatting does and doesn't touch">
+        <h3 className="text-base font-semibold text-foreground">
+          Comments and string literals stay untouched
+        </h3>
         <p>
           Comments and string literals are left exactly as written — a token-level formatter that
           reflowed the contents of a string literal (say, one containing the word{" "}
           <code>SELECT</code>) would silently corrupt the query, so both are treated as opaque and
           passed through untouched no matter what whitespace or keywords they contain internally.
         </p>
+        <h3 className="text-base font-semibold text-foreground">
+          CTEs, UNIONs and window functions
+        </h3>
         <p>
           Multi-line constructs get sensible defaults without needing to be told about them
           specifically. A query with a CTE indents the parenthesized <code>SELECT</code> inside{" "}
@@ -173,6 +209,9 @@ function SqlFormatterPage() {
           on one line, which stays readable for a short <code>PARTITION BY</code> but is worth
           reviewing by eye once the clause gets long.
         </p>
+        <h3 className="text-base font-semibold text-foreground">
+          Dialect-specific quoting (including SQL Server brackets)
+        </h3>
         <p>
           Because formatting works at the token level instead of parsing a specific dialect&apos;s
           full grammar, single-, double- and backtick-quoted strings and identifiers — covering
@@ -184,25 +223,10 @@ function SqlFormatterPage() {
         </p>
       </ContentSection>
 
-      <AdBanner />
-
-      <ContentSection title="How to use it">
-        <ol className="list-decimal space-y-2 pl-5">
-          <li>Paste your SQL query into the left panel.</li>
-          <li>Choose whether keywords should be uppercased, lowercased, or left as-is.</li>
-          <li>Pick an indent width of two or four spaces.</li>
-          <li>
-            Press <strong>Format</strong> to beautify, or <strong>Minify</strong> to collapse the
-            query onto one line.
-          </li>
-          <li>
-            Press <strong>Copy</strong> to grab the result, or <strong>Clear</strong> to reset both
-            panels.
-          </li>
-        </ol>
-      </ContentSection>
-
-      <RelatedTools exclude="/sql-formatter" />
+      <RelatedTools
+        exclude="/sql-formatter"
+        related={["/json-formatter", "/find-replace", "/case-converter"]}
+      />
 
       <AdBanner />
 

@@ -40,20 +40,20 @@ export const Route = createFileRoute("/webhook")({
   },
   head: ({ match }) => ({
     meta: [
-      { title: "Webhook — Test & Inspect Webhooks Live — a2zutil.dev" },
+      { title: "Free Webhook Tester — Webhook.site Alternative — a2zutil.dev" },
       {
         name: "description",
         content:
-          "Get a temporary webhook URL instantly and watch incoming requests arrive live: method, headers, body and timestamp. No signup, sessions expire automatically.",
+          "A free, no-signup alternative to webhook.site: get a temporary webhook URL instantly and watch incoming requests arrive live — method, headers, body and timestamp.",
       },
-      { property: "og:title", content: "Webhook — a2zutil.dev" },
+      { property: "og:title", content: "Webhook — Webhook.site Alternative — a2zutil.dev" },
       {
         property: "og:description",
         content:
-          "A temporary URL for testing webhooks, with live inspection of every incoming request.",
+          "A temporary URL for testing webhooks, with live inspection of every incoming request. No signup required.",
       },
-      { property: "og:url", content: "/webhook" },
-      { property: "og:type", content: "article" },
+      { property: "og:url", content: `${match.context.origin}/webhook` },
+      { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/webhook` }],
   }),
@@ -613,13 +613,36 @@ function WebhookReceiverPage() {
         </ol>
       </ContentSection>
 
-      <RelatedTools exclude="/webhook" />
+      <ContentSection title="A free alternative to webhook.site">
+        <p>
+          Webhook.site is the tool most people reach for first, but it nudges you toward creating an
+          account to keep history around, and its free tier only holds requests briefly. This
+          Webhook covers the same core workflow — generate a URL, point a provider at it, watch
+          requests arrive live — without ever asking for an email or account.
+        </p>
+        <p>
+          It&apos;s a narrower tool by design: each URL is capped at 7 days / 100 requests and
+          there&apos;s no team-shared inbox or custom response scripting, so if you need
+          collaborative endpoints or scripted mock responses, webhook.site&apos;s paid tier still
+          covers that better. For solo debugging of an incoming webhook, this is the free no-signup
+          path to the same result.
+        </p>
+      </ContentSection>
+
+      <RelatedTools
+        exclude="/webhook"
+        related={["/temp-email", "/json-formatter", "/json-compare"]}
+      />
 
       <AdBanner />
 
       <FaqSection
         title="Webhook FAQ"
         items={[
+          {
+            q: "Is this a free alternative to webhook.site?",
+            a: "Yes — it covers the same core job (generate a URL, inspect incoming requests live) with no signup or account required. It doesn't replicate every webhook.site feature, like team-shared inboxes or scripted mock responses, but for testing and debugging webhook deliveries it covers the common case for free.",
+          },
           {
             q: "Is my data sent to a server?",
             a: "Yes — receiving an HTTP request from an external service requires something listening for it, so captured requests (method, path, query string, headers, body and the sending IP address) are stored temporarily on the server rather than staying purely in your browser. Authorization, Cookie, Proxy-Authorization, X-Api-Key and X-Auth-Token headers are redacted the instant a request arrives; the body itself is stored and shown exactly as received, so avoid sending real secrets in it.",

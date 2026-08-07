@@ -63,17 +63,16 @@ export function ToolRequestButton() {
       <Button
         onClick={() => setOpen(true)}
         size="icon"
-        className="fixed bottom-6 right-6 z-40 size-14 rounded-full shadow-lg"
+        className="fixed bottom-4 right-4 z-40 size-12 rounded-full shadow-lg min-[480px]:bottom-6 min-[480px]:right-6 min-[480px]:size-14"
         aria-label="Request a tool"
+        title="Request a tool"
       >
         <Plus className="size-6" />
       </Button>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Request a tool</DialogTitle>
-          <DialogDescription>
-            Tell us what developer tool you'd like to see on a2zutil.dev.
-          </DialogDescription>
+          <DialogDescription>Tell us what tool you'd like to see on a2zutil.dev.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">

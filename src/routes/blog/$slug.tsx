@@ -20,7 +20,7 @@ export const Route = createFileRoute("/blog/$slug")({
           { name: "description", content: loaderData.excerpt },
           { property: "og:title", content: loaderData.title },
           { property: "og:description", content: loaderData.excerpt },
-          { property: "og:url", content: `/blog/${loaderData.slug}` },
+          { property: "og:url", content: `${match.context.origin}/blog/${loaderData.slug}` },
           { property: "og:type", content: "article" },
         ]
       : [],

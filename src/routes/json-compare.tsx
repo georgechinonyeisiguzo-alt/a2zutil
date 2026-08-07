@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { FEATURES } from "@/lib/feature-flags";
 import { JSON_COMPARE_HANDOFF_KEY } from "@/lib/json-compare-handoff";
+import { JSON_TOOLS_SHARED_INPUT_KEY } from "@/lib/json-tools-shared-input";
 import {
   AlertTriangle,
   Braces,
@@ -15,7 +16,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyButton } from "@/components/tools/CopyButton";
-import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components/tools/ToolPage";
+import {
+  ContentSection,
+  FaqSection,
+  HowToUse,
+  RelatedTools,
+  ToolHero,
+} from "@/components/tools/ToolPage";
 import { ToolTabs } from "@/components/tools/ToolTabs";
 import {
   diffJson,
@@ -34,7 +41,7 @@ export const Route = createFileRoute("/json-compare")({
   },
   head: ({ match }) => ({
     meta: [
-      { title: "JSON Compare / Diff Tool — a2zutil.dev" },
+      { title: "Free Online JSON Compare / Diff Tool — a2zutil.dev" },
       {
         name: "description",
         content:
@@ -45,8 +52,8 @@ export const Route = createFileRoute("/json-compare")({
         property: "og:description",
         content: "Diff two JSON documents key by key, entirely in your browser. Free, no signup.",
       },
-      { property: "og:url", content: "/json-compare" },
-      { property: "og:type", content: "article" },
+      { property: "og:url", content: `${match.context.origin}/json-compare` },
+      { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/json-compare` }],
   }),
@@ -56,19 +63,19 @@ export const Route = createFileRoute("/json-compare")({
 const jsonTabs = [
   {
     to: "/json-formatter" as const,
-    label: "Format",
+    label: "JSON Formatter",
     icon: Braces,
     enabled: FEATURES.jsonFormatter,
   },
   {
     to: "/json-csv-converter" as const,
-    label: "CSV",
+    label: "JSON to CSV",
     icon: FileSpreadsheet,
     enabled: FEATURES.jsonCsvConverter,
   },
   {
     to: "/json-compare" as const,
-    label: "Compare",
+    label: "JSON Compare",
     icon: Diff,
     enabled: FEATURES.jsonCompare,
   },
@@ -162,14 +169,23 @@ function JsonComparePage() {
   const [right, setRight] = useState(SAMPLE_RIGHT);
 
   // One-time consume: another tool (e.g. the Webhook) can hand off
-  // a single JSON document into the left panel via sessionStorage.
+  // a single JSON document into the left panel via sessionStorage. Falls
+  // back to whatever's carried over from Format/CSV if there's no handoff.
   useEffect(() => {
     const handoff = window.sessionStorage.getItem(JSON_COMPARE_HANDOFF_KEY);
     if (handoff) {
       setLeft(handoff);
       window.sessionStorage.removeItem(JSON_COMPARE_HANDOFF_KEY);
+      return;
     }
+    const carried = window.sessionStorage.getItem(JSON_TOOLS_SHARED_INPUT_KEY);
+    if (carried) setLeft(carried);
   }, []);
+
+  const updateLeft = (value: string) => {
+    setLeft(value);
+    window.sessionStorage.setItem(JSON_TOOLS_SHARED_INPUT_KEY, value);
+  };
 
   const result = useMemo(() => {
     if (!left.trim() || !right.trim()) return { entries: null, error: "" };
@@ -191,12 +207,12 @@ function JsonComparePage() {
   }, [left, right]);
 
   const swap = () => {
-    setLeft(right);
+    updateLeft(right);
     setRight(left);
   };
 
   const clear = () => {
-    setLeft("");
+    updateLeft("");
     setRight("");
   };
 
@@ -233,15 +249,29 @@ function JsonComparePage() {
             </Button>
           </div>
 
+          <HowToUse
+            steps={[
+              "Paste the original JSON into the left panel and the updated version into the right.",
+              "A colored, line-by-line view appears automatically as you type — red lines were removed or changed on the left, green lines were added or changed on the right.",
+              <>
+                Use <strong>Swap sides</strong> to flip which document is treated as the original,
+                or <strong>Clear</strong> to start over.
+              </>,
+              <>
+                Press <strong>Copy report</strong> to put the full diff on your clipboard.
+              </>,
+            ]}
+          />
+
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <div className="card-surface flex min-h-[18rem] flex-col p-3">
               <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">Left (A)</p>
               <Textarea
                 value={left}
-                onChange={(e) => setLeft(e.target.value)}
+                onChange={(e) => updateLeft(e.target.value)}
                 spellCheck={false}
                 placeholder="Paste the original JSON here…"
-                className="min-h-[14rem] flex-1 resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
+                className="min-h-[14rem] flex-1 resize-none min-[480px]:resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
               />
             </div>
             <div className="card-surface flex min-h-[18rem] flex-col p-3">
@@ -251,24 +281,30 @@ function JsonComparePage() {
                 onChange={(e) => setRight(e.target.value)}
                 spellCheck={false}
                 placeholder="Paste the updated JSON here…"
-                className="min-h-[14rem] flex-1 resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
+                className="min-h-[14rem] flex-1 resize-none min-[480px]:resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
               />
             </div>
           </div>
 
           {lineDiffRows ? (
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              <div className="card-surface flex flex-col p-3">
-                <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">
-                  Left (A) — removed/changed in red
-                </p>
-                <DiffPane rows={lineDiffRows} side="left" />
-              </div>
-              <div className="card-surface flex flex-col p-3">
-                <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">
-                  Right (B) — added/changed in green
-                </p>
-                <DiffPane rows={lineDiffRows} side="right" />
+            <div className="mt-4">
+              <p className="px-1 text-xs text-muted-foreground">
+                Keys are sorted alphabetically below so both sides line up — that&apos;s a display
+                order for comparison only, not what you typed.
+              </p>
+              <div className="mt-2 grid gap-4 lg:grid-cols-2">
+                <div className="card-surface flex flex-col p-3">
+                  <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">
+                    Left (A) — removed/changed in red
+                  </p>
+                  <DiffPane rows={lineDiffRows} side="left" />
+                </div>
+                <div className="card-surface flex flex-col p-3">
+                  <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">
+                    Right (B) — added/changed in green
+                  </p>
+                  <DiffPane rows={lineDiffRows} side="right" />
+                </div>
               </div>
             </div>
           ) : null}
@@ -365,6 +401,9 @@ function JsonComparePage() {
         </ContentSection>
 
         <ContentSection title="Reading the diff correctly">
+          <h3 className="text-base font-semibold text-foreground">
+            Arrays are diffed positionally, not by matching
+          </h3>
           <p>
             Arrays are compared by index, not by matching similar objects together — this is the
             single most important thing to know when reading array diffs. If an array of objects
@@ -374,6 +413,9 @@ function JsonComparePage() {
             That&apos;s not a bug in the diff — it&apos;s an accurate description of what changed
             positionally — but it can look alarming for a change that&apos;s really just a re-sort.
           </p>
+          <h3 className="text-base font-semibold text-foreground">
+            &quot;1&quot; vs. 1 — type changes count as real changes
+          </h3>
           <p>
             A type change and a value change look similar but mean different things: the string{" "}
             <code>&quot;1&quot;</code> and the number <code>1</code> are different values in JSON
@@ -382,6 +424,7 @@ function JsonComparePage() {
             after an API started returning numeric IDs as strings, a change that&apos;s easy to miss
             by eye but breaks strict-equality checks downstream.
           </p>
+          <h3 className="text-base font-semibold text-foreground">Null vs. missing keys</h3>
           <p>
             A key that&apos;s present with a value of <code>null</code> is reported differently from
             a key that&apos;s absent entirely — the former is a &quot;changed&quot; entry (old value
@@ -392,28 +435,10 @@ function JsonComparePage() {
           </p>
         </ContentSection>
 
-        <AdBanner />
-
-        <ContentSection title="How to use it">
-          <ol className="list-decimal space-y-2 pl-5">
-            <li>
-              Paste the original JSON into the left panel and the updated version into the right.
-            </li>
-            <li>
-              A colored, line-by-line view appears automatically as you type — red lines were
-              removed or changed on the left, green lines were added or changed on the right.
-            </li>
-            <li>
-              Use <strong>Swap sides</strong> to flip which document is treated as the original, or{" "}
-              <strong>Clear</strong> to start over.
-            </li>
-            <li>
-              Press <strong>Copy report</strong> to put the full diff on your clipboard.
-            </li>
-          </ol>
-        </ContentSection>
-
-        <RelatedTools exclude="/json-compare" />
+        <RelatedTools
+          exclude="/json-compare"
+          related={["/json-formatter", "/json-csv-converter", "/find-replace"]}
+        />
 
         <AdBanner />
 

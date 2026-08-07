@@ -4,6 +4,9 @@ import {
   Braces,
   Database,
   Type,
+  Binary,
+  Link2,
+  Fingerprint,
   Webhook,
   ShieldCheck,
   Zap,
@@ -17,13 +20,8 @@ import {
   FormInput,
   Plug,
   Search,
+  Replace,
 } from "lucide-react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
@@ -33,19 +31,18 @@ import { isRouteEnabled } from "@/lib/feature-flags";
 export const Route = createFileRoute("/")({
   head: ({ match }) => ({
     meta: [
-      { title: "a2zutil.dev — Free Developer Tools, No Signup" },
+      { title: "Free Online Developer Tools, No Signup — a2zutil.dev" },
       {
         name: "description",
         content:
-          "A free developer toolkit: JSON formatter, SQL formatter, string & ID utilities and a live Webhook. Runs in your browser, no account needed.",
+          "A free toolkit: JSON formatter, SQL formatter, string & ID utilities and a live Webhook. Runs in your browser, no account needed.",
       },
-      { property: "og:title", content: "a2zutil.dev — Free Developer Tools, No Signup" },
+      { property: "og:title", content: "a2zutil.dev — Free Online Tools, No Signup" },
       {
         property: "og:description",
-        content:
-          "Formatters, encoders and webhook testing in one fast, free, no-signup developer toolkit.",
+        content: "Formatters, encoders and webhook testing in one fast, free, no-signup toolkit.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: match.context.origin },
       { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/` }],
@@ -64,7 +61,7 @@ const allTools = [
     to: "/json-csv-converter",
     icon: Braces,
     name: "JSON to CSV",
-    desc: "Convert a JSON array of objects to CSV, or a CSV file back to JSON.",
+    desc: "Convert a JSON array of objects to CSV, or paste CSV back to JSON.",
   },
   {
     to: "/json-compare",
@@ -79,16 +76,40 @@ const allTools = [
     desc: "Indent messy queries with uppercase or lowercase keywords.",
   },
   {
-    to: "/string-id-formatter",
+    to: "/case-converter",
     icon: Type,
-    name: "String & ID Formatter",
-    desc: "Case conversion, Base64, URL encoding, and UUID v4 generation.",
+    name: "Case Converter",
+    desc: "camelCase, snake_case, kebab-case, PascalCase and more, all at once.",
+  },
+  {
+    to: "/base64-encode-decode",
+    icon: Binary,
+    name: "Base64 Encoder / Decoder",
+    desc: "Encode or decode Base64, including the URL-safe alphabet.",
+  },
+  {
+    to: "/url-encoder-decoder",
+    icon: Link2,
+    name: "URL Encoder / Decoder",
+    desc: "Percent-encode or decode a URL component.",
+  },
+  {
+    to: "/uuid-generator",
+    icon: Fingerprint,
+    name: "UUID v4 Generator",
+    desc: "Generate one or many cryptographically random UUID v4s.",
   },
   {
     to: "/text-transform",
     icon: Type,
     name: "Text Transform",
     desc: "Turn a list of lines into a delimited string, and back.",
+  },
+  {
+    to: "/find-replace",
+    icon: Replace,
+    name: "Find & Replace",
+    desc: "Regex, whole-word and case-sensitive search and replace, in place.",
   },
   {
     to: "/bin-checker",
@@ -149,41 +170,6 @@ const why = [
   },
 ];
 
-const faqs = [
-  {
-    q: "Is a2zutil.dev free?",
-    a: "Yes — every tool is free to use, with no signup and no usage limits.",
-  },
-  {
-    q: "Do I need to sign up?",
-    a: "No. There are no accounts. Every tool works anonymously the moment the page loads.",
-  },
-  {
-    q: "Is my data stored?",
-    a: "The formatters run entirely in your browser — your input is never sent anywhere. The Webhook and temporary email inbox are exceptions: deliveries sent to your temporary URL or address are stored briefly so you can inspect them, then expire. The BIN checker is the other: it sends only the first 8 digits of a card number to a third-party lookup API, never the full number.",
-  },
-  {
-    q: "Which tools are available?",
-    a: "Today: a JSON formatter, a SQL formatter, a string & ID formatter, a text transform tool, a JSON ↔ CSV converter, a JSON compare tool, a BIN/IIN checker, a temporary email inbox, and a Webhook. More tools such as a JWT decoder and Unix timestamp converter are on the way.",
-  },
-  {
-    q: "Does it work offline?",
-    a: "Once the page has loaded, the formatter tools keep working without a network connection because all processing is local. The Webhook, temporary email inbox and BIN checker need a connection.",
-  },
-  {
-    q: "Can I use a2zutil.dev at work?",
-    a: "Yes. The formatters never transmit your input, which makes them safe for internal payloads and queries. Still avoid pasting live secrets anywhere, here included.",
-  },
-  {
-    q: "Do you show ads or track me?",
-    a: "There is no user tracking of tool inputs. Tool areas are kept free of clutter so the utilities stay fast.",
-  },
-  {
-    q: "How do I request a tool?",
-    a: "Tools are prioritised by what developers reach for most. Common requests like JWT decoding and timestamp conversion are already queued.",
-  },
-];
-
 function Home() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -231,10 +217,10 @@ function Home() {
             <span className="size-2 rounded-full bg-primary" /> no signup · all in one place · free
           </p>
           <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold sm:text-5xl">
-            Free developer tools — formatters, webhook testing, and more.
+            Free online tools — formatters, webhook testing, and more.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-            a2zutil.dev is a fast, growing library of free developer tools — formatters, converters,
+            a2zutil.dev is a fast, growing library of free online tools — formatters, converters,
             encoders and live testing utilities — starting with JSON, SQL, string/ID tools and a
             Webhook, with new additions shipping regularly.
           </p>
@@ -362,16 +348,16 @@ function Home() {
       <section className="border-t border-border py-14">
         <div className="mx-auto max-w-3xl space-y-4 px-4 text-sm leading-relaxed text-muted-foreground">
           <h2 className="text-2xl font-semibold text-foreground">
-            A growing library of free developer tools
+            A growing library of free online tools
           </h2>
           <p>
-            Most developer utilities live on scattered single-purpose sites, or in desktop apps that
+            Most of these utilities live on scattered single-purpose sites, or in desktop apps that
             want an account before they will pretty-print a payload. a2zutil.dev takes the opposite
-            approach: one fast, clean interface for the utilities developers reach for constantly —
-            JSON formatting, SQL formatting, string and ID conversion, webhook testing, and steadily
-            more beyond that. The catalog is built to keep expanding, from everyday text and
-            encoding utilities to API and data-format tools, without ever asking for a signup or
-            slowing the page down.
+            approach: one fast, clean interface for the utilities people reach for constantly — JSON
+            formatting, SQL formatting, string and ID conversion, webhook testing, and steadily more
+            beyond that. The catalog is built to keep expanding, from everyday text and encoding
+            utilities to API and data-format tools, without ever asking for a signup or slowing the
+            page down.
           </p>
           <p>
             Every formatter runs as pure client-side JavaScript. When you paste a JSON response from
@@ -398,19 +384,20 @@ function Home() {
 
       <AdBanner wide />
 
-      <section className="border-t border-border py-14">
-        <div className="mx-auto max-w-3xl px-4">
-          <h2 className="text-2xl font-semibold">Frequently asked questions</h2>
-          <Accordion type="single" collapsible className="mt-4">
-            {faqs.map((f) => (
-              <AccordionItem key={f.q} value={f.q}>
-                <AccordionTrigger className="text-left text-sm font-medium">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                  {f.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+      <section className="border-t border-border py-10">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4">
+          <div>
+            <h2 className="text-xl font-semibold">Have questions?</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Pricing, accounts, data privacy and which tools are available — answered on one page.
+            </p>
+          </div>
+          <Link
+            to="/faq"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-input bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+          >
+            See the FAQ <ArrowRight className="size-4" />
+          </Link>
         </div>
       </section>
 

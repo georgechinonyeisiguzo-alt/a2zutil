@@ -4,7 +4,9 @@ import { isRouteEnabled } from "@/lib/feature-flags";
 const allTools = [
   { to: "/json-formatter", label: "JSON Tools" },
   { to: "/sql-formatter", label: "SQL Formatter" },
-  { to: "/string-id-formatter", label: "Textify" },
+  { to: "/case-converter", label: "Text" },
+  { to: "/text-transform", label: "Text Transform" },
+  { to: "/find-replace", label: "Find & Replace" },
   { to: "/bin-checker", label: "BIN Checker" },
   { to: "/temp-email", label: "Temporary Email" },
   { to: "/webhook", label: "Webhook" },
@@ -28,7 +30,7 @@ export function Footer() {
         <div>
           <p className="font-mono text-base font-bold">a2zutil.dev</p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Free developer utilities. No signup, no tracking of your input.
+            Free online utilities. No signup, no tracking of your input.
           </p>
         </div>
         <div>

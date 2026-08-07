@@ -1,34 +1,51 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FEATURES } from "@/lib/feature-flags";
 import { Braces, Diff, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyButton } from "@/components/tools/CopyButton";
-import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components/tools/ToolPage";
+import {
+  ContentSection,
+  FaqSection,
+  HowToUse,
+  RelatedTools,
+  ToolHero,
+} from "@/components/tools/ToolPage";
 import { ToolTabs } from "@/components/tools/ToolTabs";
+import { Tablist } from "@/components/tools/Tablist";
 import { csvToJson, jsonToCsv } from "@/lib/json-csv";
+import { JSON_TOOLS_SHARED_INPUT_KEY } from "@/lib/json-tools-shared-input";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
+type Direction = "jsonToCsv" | "csvToJson";
+const DIRECTION_KEYS: Direction[] = ["jsonToCsv", "csvToJson"];
+
 export const Route = createFileRoute("/json-csv-converter")({
+  validateSearch: (search: Record<string, unknown>): { dir?: Direction | undefined } => ({
+    dir:
+      typeof search["dir"] === "string" && DIRECTION_KEYS.includes(search["dir"] as Direction)
+        ? (search["dir"] as Direction)
+        : undefined,
+  }),
   beforeLoad: () => {
     if (!FEATURES.jsonCsvConverter) throw notFound();
   },
   head: ({ match }) => ({
     meta: [
-      { title: "JSON to CSV Converter (and back) — a2zutil.dev" },
+      { title: "Free Online JSON to CSV Converter (and back) — a2zutil.dev" },
       {
         name: "description",
         content:
-          "Convert a JSON array of objects to CSV, or a CSV file back to JSON, entirely in your browser. Handles nested values, quoting and type coercion.",
+          "Convert a JSON array of objects to CSV, or paste CSV back to JSON, entirely in your browser. Handles nested values, quoting and type coercion.",
       },
       { property: "og:title", content: "JSON to CSV Converter — a2zutil.dev" },
       {
         property: "og:description",
         content: "Convert between JSON arrays of objects and CSV, client-side, free.",
       },
-      { property: "og:url", content: "/json-csv-converter" },
-      { property: "og:type", content: "article" },
+      { property: "og:url", content: `${match.context.origin}/json-csv-converter` },
+      { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/json-csv-converter` }],
   }),
@@ -38,25 +55,23 @@ export const Route = createFileRoute("/json-csv-converter")({
 const jsonTabs = [
   {
     to: "/json-formatter" as const,
-    label: "Format",
+    label: "JSON Formatter",
     icon: Braces,
     enabled: FEATURES.jsonFormatter,
   },
   {
     to: "/json-csv-converter" as const,
-    label: "CSV",
+    label: "JSON to CSV",
     icon: FileSpreadsheet,
     enabled: FEATURES.jsonCsvConverter,
   },
   {
     to: "/json-compare" as const,
-    label: "Compare",
+    label: "JSON Compare",
     icon: Diff,
     enabled: FEATURES.jsonCompare,
   },
 ].filter((t) => t.enabled);
-
-type Direction = "jsonToCsv" | "csvToJson";
 
 const directions: { key: Direction; label: string }[] = [
   { key: "jsonToCsv", label: "JSON → CSV" },
@@ -71,8 +86,26 @@ const sampleJson = `[
 const sampleCsv = `id,name,role\n1,Ada Lovelace,Engineer\n2,Grace Hopper,Engineer`;
 
 function JsonCsvPage() {
-  const [direction, setDirection] = useState<Direction>("jsonToCsv");
-  const [input, setInput] = useState(sampleJson);
+  const { dir: dirParam } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const direction = dirParam ?? "jsonToCsv";
+  const [input, setInput] = useState(direction === "jsonToCsv" ? sampleJson : sampleCsv);
+
+  // Carry JSON input in from a sibling JSON tool (Format/Compare) — only
+  // meaningful on the JSON side, since the CSV side has a different shape.
+  useEffect(() => {
+    if (direction !== "jsonToCsv") return;
+    const carried = window.sessionStorage.getItem(JSON_TOOLS_SHARED_INPUT_KEY);
+    if (carried) setInput(carried);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const updateInput = (value: string) => {
+    setInput(value);
+    if (direction === "jsonToCsv") {
+      window.sessionStorage.setItem(JSON_TOOLS_SHARED_INPUT_KEY, value);
+    }
+  };
 
   const result = useMemo(() => {
     if (!input.trim()) return { value: "", error: "" };
@@ -85,7 +118,7 @@ function JsonCsvPage() {
   }, [input, direction]);
 
   function switchDirection(next: Direction) {
-    setDirection(next);
+    navigate({ search: (prev) => ({ ...prev, dir: next }) });
     setInput(next === "jsonToCsv" ? sampleJson : sampleCsv);
   }
 
@@ -95,36 +128,47 @@ function JsonCsvPage() {
       <AdRailLayout>
         <ToolHero
           title="JSON to CSV Converter"
-          tagline="Convert a JSON array of objects to CSV, or a CSV file back to JSON, in your browser."
+          tagline="Convert a JSON array of objects to CSV, or paste CSV back to JSON, in your browser."
         />
 
         <section className="mx-auto max-w-6xl px-4 py-8">
-          <div className="flex flex-wrap gap-2">
-            {directions.map((d) => (
-              <Button
-                key={d.key}
-                variant={direction === d.key ? "default" : "secondary"}
-                onClick={() => switchDirection(d.key)}
-              >
-                {d.label}
-              </Button>
-            ))}
-          </div>
+          <Tablist
+            label="Conversion direction"
+            options={directions}
+            value={direction}
+            onChange={switchDirection}
+            panelId="csv-panel"
+          />
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <HowToUse
+            steps={[
+              "Choose a direction: JSON → CSV or CSV → JSON.",
+              "Paste your data on the left — a small sample is preloaded to try it out.",
+              "Read the converted result on the right, or the error if the input isn't valid.",
+              "Copy the result with the button above the output panel.",
+            ]}
+          />
+
+          <div
+            id="csv-panel"
+            role="tabpanel"
+            aria-labelledby={`csv-panel-tab-${direction}`}
+            tabIndex={0}
+            className="mt-4 grid gap-4 lg:grid-cols-2"
+          >
             <div className="card-surface flex min-h-[20rem] flex-col p-3">
               <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">
                 {direction === "jsonToCsv" ? "Input (JSON)" : "Input (CSV)"}
               </p>
               <Textarea
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => updateInput(e.target.value)}
                 spellCheck={false}
                 placeholder={direction === "jsonToCsv" ? "Paste a JSON array…" : "Paste CSV…"}
-                className="min-h-[16rem] flex-1 resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
+                className="min-h-[16rem] flex-1 resize-none min-[480px]:resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
               />
               <div className="px-1 pt-2">
-                <Button variant="ghost" size="sm" onClick={() => setInput("")}>
+                <Button variant="ghost" size="sm" onClick={() => updateInput("")}>
                   Clear
                 </Button>
               </div>
@@ -138,12 +182,26 @@ function JsonCsvPage() {
                 <CopyButton value={result.value} />
               </div>
               {result.error ? (
-                <p className="rounded-md border border-destructive px-3 py-2 font-mono text-xs text-destructive">
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-md border border-destructive px-3 py-2 font-mono text-xs text-destructive"
+                >
                   {result.error}
                 </p>
               ) : (
                 <pre className="min-h-[16rem] overflow-auto rounded-md bg-background p-3 font-mono text-sm whitespace-pre-wrap break-words">
-                  <code>{result.value}</code>
+                  <code>
+                    {result.value ? (
+                      result.value
+                    ) : (
+                      <span className="text-muted-foreground">
+                        {direction === "jsonToCsv"
+                          ? "Converted CSV will appear here."
+                          : "Converted JSON will appear here."}
+                      </span>
+                    )}
+                  </code>
                 </pre>
               )}
             </div>
@@ -192,6 +250,7 @@ function JsonCsvPage() {
         <AdBanner />
 
         <ContentSection title="Common conversion gotchas">
+          <h3 className="text-base font-semibold text-foreground">Mismatched keys across rows</h3>
           <p>
             Mismatched keys across objects are the most frequent surprise: if only one row in a
             hundred has an <code>email</code> field, that row still gets its own <code>email</code>{" "}
@@ -200,6 +259,9 @@ function JsonCsvPage() {
             a column that looks empty for everything else — worth checking for before assuming your
             data export is missing a field.
           </p>
+          <h3 className="text-base font-semibold text-foreground">
+            Why did my leading zeros disappear?
+          </h3>
           <p>
             Leading zeros are the classic CSV trap, and it happens after this tool, not during it:
             opening a converted CSV in Excel or Google Sheets, a value like{" "}
@@ -208,6 +270,9 @@ function JsonCsvPage() {
             IDs, ZIP codes and phone numbers that carry meaningful leading zeros need to be treated
             as text on the spreadsheet side (or re-quoted) after conversion, not before.
           </p>
+          <h3 className="text-base font-semibold text-foreground">
+            Dates get reformatted by the spreadsheet, not by this tool
+          </h3>
           <p>
             Dates have the same problem in reverse: a spreadsheet application will often reformat an
             ISO date string like <code>2026-03-05</code> into its own locale&apos;s date format the
@@ -216,18 +281,10 @@ function JsonCsvPage() {
           </p>
         </ContentSection>
 
-        <ContentSection title="How to use it">
-          <ol className="list-decimal space-y-2 pl-5">
-            <li>Choose a direction: JSON → CSV or CSV → JSON.</li>
-            <li>Paste your data on the left — a small sample is preloaded to try it out.</li>
-            <li>
-              Read the converted result on the right, or the error if the input isn&apos;t valid.
-            </li>
-            <li>Copy the result with the button above the output panel.</li>
-          </ol>
-        </ContentSection>
-
-        <RelatedTools exclude="/json-csv-converter" />
+        <RelatedTools
+          exclude="/json-csv-converter"
+          related={["/json-formatter", "/json-compare", "/sql-formatter"]}
+        />
 
         <AdBanner />
 

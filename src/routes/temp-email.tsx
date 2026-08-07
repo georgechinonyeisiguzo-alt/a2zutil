@@ -23,7 +23,7 @@ export const Route = createFileRoute("/temp-email")({
   },
   head: ({ match }) => ({
     meta: [
-      { title: "Temporary Email Address — Disposable Inbox — a2zutil.dev" },
+      { title: "Free Online Temporary Email Address — Disposable Inbox — a2zutil.dev" },
       {
         name: "description",
         content:
@@ -35,8 +35,8 @@ export const Route = createFileRoute("/temp-email")({
         content:
           "A disposable inbox for testing app flows like signup and verification, with live inspection of every incoming email.",
       },
-      { property: "og:url", content: "/temp-email" },
-      { property: "og:type", content: "article" },
+      { property: "og:url", content: `${match.context.origin}/temp-email` },
+      { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/temp-email` }],
   }),
@@ -397,12 +397,16 @@ function TempEmailPage() {
       </ContentSection>
 
       <ContentSection title="What this tool doesn't do">
+        <h3 className="text-base font-semibold text-foreground">Receive-only, no replies</h3>
         <p>
           It&apos;s receive-only — there&apos;s no way to reply to or send mail from a generated
           address, because the point is inspecting incoming delivery, not running a full mailbox.
           Attachments are listed by filename and size so you can confirm one arrived, but attachment
           content itself isn&apos;t viewable or downloadable here.
         </p>
+        <h3 className="text-base font-semibold text-foreground">
+          Addresses are random and may get blocked by disposable-domain filters
+        </h3>
         <p>
           Addresses are randomly generated, not chosen — you can&apos;t reserve a specific local
           part or a vanity address, and every address shares the same mail domain, which is exactly
@@ -411,8 +415,6 @@ function TempEmailPage() {
           bug here.
         </p>
       </ContentSection>
-
-      <AdBanner />
 
       <ContentSection title="How to use it">
         <ol className="list-decimal space-y-2 pl-5">
@@ -436,7 +438,7 @@ function TempEmailPage() {
         </ol>
       </ContentSection>
 
-      <RelatedTools exclude="/temp-email" />
+      <RelatedTools exclude="/temp-email" related={["/webhook", "/bin-checker", "/find-replace"]} />
 
       <AdBanner />
 

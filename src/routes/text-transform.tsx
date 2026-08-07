@@ -1,13 +1,20 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { FEATURES } from "@/lib/feature-flags";
-import { AlignLeft, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyButton } from "@/components/tools/CopyButton";
-import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components/tools/ToolPage";
+import {
+  ContentSection,
+  FaqSection,
+  HowToUse,
+  RelatedTools,
+  ToolHero,
+} from "@/components/tools/ToolPage";
 import { ToolTabs } from "@/components/tools/ToolTabs";
+import { Tablist } from "@/components/tools/Tablist";
+import { textToolTabs } from "@/lib/text-tool-tabs";
 import {
   applyLineOptions,
   joinAsList,
@@ -18,13 +25,22 @@ import {
 } from "@/lib/text-transform";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
+type Mode = "toList" | "toLines";
+const MODE_KEYS: Mode[] = ["toList", "toLines"];
+
 export const Route = createFileRoute("/text-transform")({
+  validateSearch: (search: Record<string, unknown>): { mode?: Mode | undefined } => ({
+    mode:
+      typeof search["mode"] === "string" && MODE_KEYS.includes(search["mode"] as Mode)
+        ? (search["mode"] as Mode)
+        : undefined,
+  }),
   beforeLoad: () => {
     if (!FEATURES.textTransform) throw notFound();
   },
   head: ({ match }) => ({
     meta: [
-      { title: "Text Transform — Lines to List Converter — a2zutil.dev" },
+      { title: "Free Online Lines to List Converter — Text Transform — a2zutil.dev" },
       {
         name: "description",
         content:
@@ -36,30 +52,13 @@ export const Route = createFileRoute("/text-transform")({
         content:
           "Convert lines to a delimited list and back, with trim, dedupe, sort and quoting options.",
       },
-      { property: "og:url", content: "/text-transform" },
-      { property: "og:type", content: "article" },
+      { property: "og:url", content: `${match.context.origin}/text-transform` },
+      { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/text-transform` }],
   }),
   component: TextTransformPage,
 });
-
-const textifyTabs = [
-  {
-    to: "/string-id-formatter" as const,
-    label: "String & ID",
-    icon: Type,
-    enabled: FEATURES.stringIdFormatter,
-  },
-  {
-    to: "/text-transform" as const,
-    label: "Text Transform",
-    icon: AlignLeft,
-    enabled: FEATURES.textTransform,
-  },
-].filter((t) => t.enabled);
-
-type Mode = "toList" | "toLines";
 
 const modes: { key: Mode; label: string }[] = [
   { key: "toList", label: "Lines → List" },
@@ -78,13 +77,46 @@ const sortOptions: { key: SortOrder; label: string }[] = [
   { key: "desc", label: "Z → A" },
 ];
 
+const presets: {
+  key: string;
+  label: string;
+  separator: string;
+  quote: "" | '"' | "'";
+  wrapPrefix: string;
+  wrapSuffix: string;
+}[] = [
+  {
+    key: "sql",
+    label: "SQL IN clause",
+    separator: ", ",
+    quote: "'",
+    wrapPrefix: "(",
+    wrapSuffix: ")",
+  },
+  {
+    key: "json",
+    label: "JSON array",
+    separator: ", ",
+    quote: '"',
+    wrapPrefix: "[",
+    wrapSuffix: "]",
+  },
+  { key: "shell", label: "Shell args", separator: " ", quote: "", wrapPrefix: "", wrapSuffix: "" },
+];
+
 function TextTransformPage() {
-  const [mode, setMode] = useState<Mode>("toList");
+  const { mode: modeParam } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const mode = modeParam ?? "toList";
+  const setMode = (next: Mode) => navigate({ search: (prev) => ({ ...prev, mode: next }) });
+
   const [input, setInput] = useState("apple\nbanana\napple\ncherry");
   const [separator, setSeparator] = useState(", ");
   const [quote, setQuote] = useState<"" | '"' | "'">("");
-  const [prefix, setPrefix] = useState("");
-  const [suffix, setSuffix] = useState("");
+  const [itemPrefix, setItemPrefix] = useState("");
+  const [itemSuffix, setItemSuffix] = useState("");
+  const [wrapPrefix, setWrapPrefix] = useState("");
+  const [wrapSuffix, setWrapSuffix] = useState("");
   const [lineOpts, setLineOpts] = useState<LineOptions>({
     trim: true,
     removeEmpty: true,
@@ -95,13 +127,21 @@ function TextTransformPage() {
   const output = useMemo(() => {
     const rawLines = mode === "toList" ? splitLines(input) : splitDelimited(input, separator);
     const lines = applyLineOptions(rawLines, lineOpts);
-    if (mode === "toList") return joinAsList(lines, { separator, quote, prefix, suffix });
+    if (mode === "toList")
+      return joinAsList(lines, {
+        separator,
+        quote,
+        itemPrefix,
+        itemSuffix,
+        wrapPrefix,
+        wrapSuffix,
+      });
     return lines.join("\n");
-  }, [input, mode, separator, quote, prefix, suffix, lineOpts]);
+  }, [input, mode, separator, quote, itemPrefix, itemSuffix, wrapPrefix, wrapSuffix, lineOpts]);
 
   return (
     <>
-      <ToolTabs tabs={textifyTabs} />
+      <ToolTabs tabs={textToolTabs} />
       <AdRailLayout>
         <ToolHero
           title="Text Transform"
@@ -109,17 +149,44 @@ function TextTransformPage() {
         />
 
         <section className="mx-auto max-w-6xl px-4 py-8">
-          <div className="flex flex-wrap gap-2">
-            {modes.map((m) => (
-              <Button
-                key={m.key}
-                variant={mode === m.key ? "default" : "secondary"}
-                onClick={() => setMode(m.key)}
-              >
-                {m.label}
-              </Button>
-            ))}
-          </div>
+          <Tablist label="Direction" options={modes} value={mode} onChange={setMode} />
+
+          {mode === "toList" ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <p className="text-xs font-medium text-muted-foreground">Presets:</p>
+              {presets.map((p) => (
+                <Button
+                  key={p.key}
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setSeparator(p.separator);
+                    setQuote(p.quote);
+                    setWrapPrefix(p.wrapPrefix);
+                    setWrapSuffix(p.wrapSuffix);
+                    setItemPrefix("");
+                    setItemSuffix("");
+                  }}
+                >
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+
+          <HowToUse
+            steps={[
+              "Pick a direction: Lines → List to join, or List → Lines to split a delimited string.",
+              "Set the separator — defaults to a comma and space.",
+              <>
+                For Lines → List, optionally wrap each item in quotes, add a per-item prefix or
+                suffix, and/or wrap the whole output (e.g. <code>[</code> / <code>]</code> for a
+                JSON array).
+              </>,
+              "Toggle trim, remove-empty, dedupe and sort as needed.",
+              "Copy the result from the output panel.",
+            ]}
+          />
 
           <div className="card-surface mt-4 flex flex-col gap-4 p-4 lg:flex-row lg:flex-wrap lg:items-end">
             <div className="flex flex-col gap-1">
@@ -132,44 +199,69 @@ function TextTransformPage() {
                 onChange={(e) => setSeparator(e.target.value)}
                 className="w-28"
               />
+              <p className="text-xs text-muted-foreground">
+                Defaults to a comma and a space — the trailing space won&apos;t show visually.
+              </p>
             </div>
 
             {mode === "toList" ? (
               <>
                 <div className="flex flex-col gap-1">
                   <p className="text-xs font-medium text-muted-foreground">Quote each item</p>
-                  <div className="flex gap-1">
-                    {quoteOptions.map((q) => (
-                      <Button
-                        key={q.key}
-                        size="sm"
-                        variant={quote === q.key ? "default" : "secondary"}
-                        onClick={() => setQuote(q.key)}
-                      >
-                        {q.label}
-                      </Button>
-                    ))}
-                  </div>
+                  <Tablist
+                    label="Quote each item"
+                    role="radiogroup"
+                    size="sm"
+                    options={quoteOptions}
+                    value={quote}
+                    onChange={setQuote}
+                  />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="prefix" className="text-xs font-medium text-muted-foreground">
-                    Prefix
+                  <label htmlFor="itemPrefix" className="text-xs font-medium text-muted-foreground">
+                    Prefix each item
                   </label>
                   <Input
-                    id="prefix"
-                    value={prefix}
-                    onChange={(e) => setPrefix(e.target.value)}
+                    id="itemPrefix"
+                    value={itemPrefix}
+                    onChange={(e) => setItemPrefix(e.target.value)}
+                    placeholder="e.g. -"
                     className="w-24"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="suffix" className="text-xs font-medium text-muted-foreground">
-                    Suffix
+                  <label htmlFor="itemSuffix" className="text-xs font-medium text-muted-foreground">
+                    Suffix each item
                   </label>
                   <Input
-                    id="suffix"
-                    value={suffix}
-                    onChange={(e) => setSuffix(e.target.value)}
+                    id="itemSuffix"
+                    value={itemSuffix}
+                    onChange={(e) => setItemSuffix(e.target.value)}
+                    placeholder="e.g. ;"
+                    className="w-24"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="wrapPrefix" className="text-xs font-medium text-muted-foreground">
+                    Wrap whole output — start
+                  </label>
+                  <Input
+                    id="wrapPrefix"
+                    value={wrapPrefix}
+                    onChange={(e) => setWrapPrefix(e.target.value)}
+                    placeholder="e.g. ["
+                    className="w-24"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="wrapSuffix" className="text-xs font-medium text-muted-foreground">
+                    Wrap whole output — end
+                  </label>
+                  <Input
+                    id="wrapSuffix"
+                    value={wrapSuffix}
+                    onChange={(e) => setWrapSuffix(e.target.value)}
+                    placeholder="e.g. ]"
                     className="w-24"
                   />
                 </div>
@@ -182,6 +274,7 @@ function TextTransformPage() {
                 <Button
                   size="sm"
                   variant={lineOpts.trim ? "default" : "secondary"}
+                  aria-pressed={lineOpts.trim}
                   onClick={() => setLineOpts((o) => ({ ...o, trim: !o.trim }))}
                 >
                   Trim
@@ -189,6 +282,7 @@ function TextTransformPage() {
                 <Button
                   size="sm"
                   variant={lineOpts.removeEmpty ? "default" : "secondary"}
+                  aria-pressed={lineOpts.removeEmpty}
                   onClick={() => setLineOpts((o) => ({ ...o, removeEmpty: !o.removeEmpty }))}
                 >
                   Remove empty
@@ -196,6 +290,7 @@ function TextTransformPage() {
                 <Button
                   size="sm"
                   variant={lineOpts.dedupe ? "default" : "secondary"}
+                  aria-pressed={lineOpts.dedupe}
                   onClick={() => setLineOpts((o) => ({ ...o, dedupe: !o.dedupe }))}
                 >
                   Dedupe
@@ -205,18 +300,14 @@ function TextTransformPage() {
 
             <div className="flex flex-col gap-1">
               <p className="text-xs font-medium text-muted-foreground">Sort</p>
-              <div className="flex gap-1">
-                {sortOptions.map((s) => (
-                  <Button
-                    key={s.key}
-                    size="sm"
-                    variant={lineOpts.sort === s.key ? "default" : "secondary"}
-                    onClick={() => setLineOpts((o) => ({ ...o, sort: s.key }))}
-                  >
-                    {s.label}
-                  </Button>
-                ))}
-              </div>
+              <Tablist
+                label="Sort"
+                role="radiogroup"
+                size="sm"
+                options={sortOptions}
+                value={lineOpts.sort}
+                onChange={(sort) => setLineOpts((o) => ({ ...o, sort }))}
+              />
             </div>
           </div>
 
@@ -230,7 +321,7 @@ function TextTransformPage() {
                 onChange={(e) => setInput(e.target.value)}
                 spellCheck={false}
                 placeholder="Type or paste text…"
-                className="min-h-[12rem] flex-1 resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
+                className="min-h-[12rem] flex-1 resize-none min-[480px]:resize-y border-0 bg-transparent font-mono text-sm focus-visible:ring-0"
               />
               <div className="px-1 pt-2">
                 <Button variant="ghost" size="sm" onClick={() => setInput("")}>
@@ -247,7 +338,17 @@ function TextTransformPage() {
                 <CopyButton value={output} />
               </div>
               <pre className="min-h-[12rem] overflow-auto rounded-md bg-background p-3 font-mono text-sm whitespace-pre-wrap break-words">
-                <code>{output}</code>
+                <code>
+                  {output ? (
+                    output
+                  ) : (
+                    <span className="text-muted-foreground">
+                      {mode === "toList"
+                        ? "The joined list will appear here."
+                        : "The split-out lines will appear here."}
+                    </span>
+                  )}
+                </code>
               </pre>
             </div>
           </div>
@@ -265,7 +366,8 @@ function TextTransformPage() {
           <p>
             This tool handles both directions, plus the cleanup that usually comes with it: trimming
             stray whitespace, dropping blank lines, removing duplicates, and sorting — before
-            joining with any separator, optional quoting, and an optional prefix or suffix per item.
+            joining with any separator, optional quoting, an optional prefix or suffix per item, and
+            an optional wrapper around the whole joined output.
           </p>
         </ContentSection>
 
@@ -282,15 +384,17 @@ function TextTransformPage() {
             A few concrete shapes this covers: pasting a spreadsheet column of IDs and turning it
             into a SQL <code>IN (&apos;id1&apos;, &apos;id2&apos;, &apos;id3&apos;)</code> clause
             with single-quote wrapping and a comma separator; turning a list of feature flags into a
-            JSON-style array with double quotes and a <code>[</code>/<code>]</code> prefix and
-            suffix; or collapsing a multi-line list of file paths into a single space-separated
-            string for a shell command that takes several arguments. The reverse direction is just
-            as common — a comma-separated value pulled from a config file or an API response, split
-            back into one item per line to paste into a spreadsheet or review one at a time.
+            JSON-style array by quoting each item with double quotes and setting <code>[</code> /{" "}
+            <code>]</code> as the whole-output wrapper; or collapsing a multi-line list of file
+            paths into a single space-separated string for a shell command that takes several
+            arguments. The reverse direction is just as common — a comma-separated value pulled from
+            a config file or an API response, split back into one item per line to paste into a
+            spreadsheet or review one at a time.
           </p>
         </ContentSection>
 
         <ContentSection title="Dedupe and sort behavior">
+          <h3 className="text-base font-semibold text-foreground">Dedupe is case-sensitive</h3>
           <p>
             Dedupe compares exact string equality after trimming (if trim is on), and it is
             case-sensitive — <code>Apple</code> and <code>apple</code> are treated as different
@@ -298,6 +402,9 @@ function TextTransformPage() {
             needs case-insensitive deduping, lowercase everything first with a find-and-replace or
             another tool, then dedupe here.
           </p>
+          <h3 className="text-base font-semibold text-foreground">
+            Sort is natural, not lexicographic
+          </h3>
           <p>
             Sorting is locale-aware with numeric awareness, meaning it does a natural sort rather
             than a strict character-by-character one — <code>item2</code> sorts before{" "}
@@ -307,23 +414,10 @@ function TextTransformPage() {
           </p>
         </ContentSection>
 
-        <AdBanner />
-
-        <ContentSection title="How to use it">
-          <ol className="list-decimal space-y-2 pl-5">
-            <li>
-              Pick a direction: Lines → List to join, or List → Lines to split a delimited string.
-            </li>
-            <li>Set the separator — defaults to a comma and space.</li>
-            <li>
-              For Lines → List, optionally wrap each item in quotes and add a prefix or suffix.
-            </li>
-            <li>Toggle trim, remove-empty, dedupe and sort as needed.</li>
-            <li>Copy the result from the output panel.</li>
-          </ol>
-        </ContentSection>
-
-        <RelatedTools exclude="/text-transform" />
+        <RelatedTools
+          exclude="/text-transform"
+          related={["/case-converter", "/find-replace", "/json-csv-converter"]}
+        />
 
         <AdBanner />
 

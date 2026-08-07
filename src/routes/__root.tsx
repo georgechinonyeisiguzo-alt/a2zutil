@@ -88,24 +88,24 @@ const getOrigin = createIsomorphicFn()
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: async () => ({ origin: await getOrigin() }),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "a2zutil.dev — Free Developer Tools" },
+      { title: "a2zutil.dev — Free Online Tools" },
       {
         name: "description",
         content:
-          "Free browser-based developer tools: JSON formatter, SQL formatter, string & ID utilities and a live Webhook. No signup.",
+          "Free browser-based tools: JSON formatter, SQL formatter, string & ID utilities and a live Webhook. No signup.",
       },
       { property: "og:site_name", content: "a2zutil.dev" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/og-image.png" },
+      { property: "og:image", content: `${match.context.origin}/og-image.png` },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "a2zutil.dev — free developer tools" },
+      { property: "og:image:alt", content: "a2zutil.dev — free online tools" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/og-image.png" },
+      { name: "twitter:image", content: `${match.context.origin}/og-image.png` },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

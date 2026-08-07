@@ -27,14 +27,19 @@ export function applyLineOptions(lines: string[], opts: LineOptions): string[] {
 export interface JoinOptions {
   separator: string;
   quote: "" | '"' | "'";
-  prefix: string;
-  suffix: string;
+  /** Applied to each item individually, inside the separator. */
+  itemPrefix: string;
+  itemSuffix: string;
+  /** Applied once, around the whole joined string — e.g. `[` / `]` for a JSON array. */
+  wrapPrefix: string;
+  wrapSuffix: string;
 }
 
 export function joinAsList(lines: string[], opts: JoinOptions): string {
-  return lines
-    .map((l) => `${opts.prefix}${opts.quote}${l}${opts.quote}${opts.suffix}`)
+  const joined = lines
+    .map((l) => `${opts.itemPrefix}${opts.quote}${l}${opts.quote}${opts.itemSuffix}`)
     .join(opts.separator);
+  return `${opts.wrapPrefix}${joined}${opts.wrapSuffix}`;
 }
 
 export function splitDelimited(input: string, separator: string): string[] {

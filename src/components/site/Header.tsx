@@ -11,10 +11,10 @@ import { isRouteEnabled } from "@/lib/feature-flags";
 
 const allPrimaryLinks = [
   { to: "/json-formatter", label: "JSON" },
-  { to: "/string-id-formatter", label: "Textify" },
-  { to: "/temp-email", label: "Temp Email" },
-  { to: "/bin-checker", label: "BIN Checker" },
+  { to: "/case-converter", label: "Text" },
   { to: "/webhook", label: "Webhook" },
+  { to: "/bin-checker", label: "BIN Checker" },
+  { to: "/temp-email", label: "Temp Email" },
 ] as const;
 
 const allMoreLinks = [

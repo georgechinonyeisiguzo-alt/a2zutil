@@ -352,3 +352,100 @@ export function parseJsonLenient(input: string): { value: unknown; repaired: boo
     return { value: repairJson(input), repaired: true };
   }
 }
+
+const TUPLE_RE = /^([A-Za-z_$][\w.$]*)?\(([\s\S]*)\)$/;
+
+// Splits `s` on top-level occurrences of `sep`, treating (), [], {} and
+// quoted strings as opaque so a separator inside a nested tuple/array/quote
+// doesn't split there.
+function splitTupleTopLevel(s: string, sep: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote: string | null = null;
+  let current = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charAt(i);
+    if (quote) {
+      current += c;
+      if (c === quote && s.charAt(i - 1) !== "\\") quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      quote = c;
+      current += c;
+      continue;
+    }
+    if (c === "(" || c === "[" || c === "{") depth++;
+    if (c === ")" || c === "]" || c === "}") depth--;
+    if (c === sep && depth === 0) {
+      parts.push(current);
+      current = "";
+      continue;
+    }
+    current += c;
+  }
+  parts.push(current);
+  return parts.map((p) => p.trim()).filter((p) => p.length > 0);
+}
+
+function splitTupleEntry(entry: string): [string, string] {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = 0; i < entry.length; i++) {
+    const c = entry.charAt(i);
+    if (quote) {
+      if (c === quote && entry.charAt(i - 1) !== "\\") quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      quote = c;
+      continue;
+    }
+    if (c === "(" || c === "[" || c === "{") depth++;
+    if (c === ")" || c === "]" || c === "}") depth--;
+    if (c === "=" && depth === 0) {
+      return [entry.slice(0, i).trim(), entry.slice(i + 1).trim()];
+    }
+  }
+  throw new JsonRepairError(`Expected "key=value" in "${entry}"`);
+}
+
+function parseTupleValue(raw: string): unknown {
+  if (raw === "") return "";
+  if (raw === "null" || raw === "None" || raw === "nil") return null;
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) {
+    return raw.slice(1, -1);
+  }
+  if (/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(raw)) return Number(raw);
+  const nested = TUPLE_RE.exec(raw);
+  if (nested) return parseTupleBody(nested[2] ?? "");
+  if (raw.startsWith("[") && raw.endsWith("]")) {
+    return splitTupleTopLevel(raw.slice(1, -1), ",").map(parseTupleValue);
+  }
+  return raw;
+}
+
+function parseTupleBody(body: string): Record<string, unknown> {
+  const obj: Record<string, unknown> = {};
+  for (const entry of splitTupleTopLevel(body, ",")) {
+    const [key, rawValue] = splitTupleEntry(entry);
+    obj[key] = parseTupleValue(rawValue);
+  }
+  return obj;
+}
+
+/**
+ * Transforms a Java/Kotlin-style `toString()` tuple — a parenthesized,
+ * comma-separated list of `key=value` pairs, with an optional leading
+ * constructor name — into a plain object. Values are inferred as number,
+ * boolean, null, or string; nested `(...)` tuples and `[...]` arrays are
+ * parsed recursively. E.g. `(amount=6.53,remember=false,reason=declined)`
+ * becomes `{"amount":6.53,"remember":false,"reason":"declined"}`.
+ */
+export function parseKeyValueTuple(input: string): unknown {
+  const match = TUPLE_RE.exec(input.trim());
+  if (!match) throw new JsonRepairError("Not a (key=value, ...) tuple");
+  return parseTupleBody(match[2] ?? "");
+}

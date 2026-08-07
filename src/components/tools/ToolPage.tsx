@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
+import { ChevronRight, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   Accordion,
@@ -22,7 +22,7 @@ export function ToolHero({
     "@type": "WebApplication",
     name: title,
     description: tagline,
-    applicationCategory: "DeveloperApplication",
+    applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
@@ -56,7 +56,7 @@ export function ToolJsonLd({ name, description }: { name: string; description: s
     "@type": "WebApplication",
     name,
     description,
-    applicationCategory: "DeveloperApplication",
+    applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
@@ -66,6 +66,27 @@ export function ToolJsonLd({ name, description }: { name: string; description: s
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
     />
+  );
+}
+
+/**
+ * Collapsed by default, native <details> so the steps stay in the DOM (and
+ * crawlable) even unopened — placed right under a tool's controls, since the
+ * full write-up buried at the bottom of the page goes mostly unread.
+ */
+export function HowToUse({ steps }: { steps: ReactNode[] }) {
+  return (
+    <details className="group mt-4 rounded-md border border-border bg-surface px-3 py-2 text-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+        How to use it
+      </summary>
+      <ol className="mt-2 list-decimal space-y-1.5 pl-6 text-muted-foreground">
+        {steps.map((step, i) => (
+          <li key={i}>{step}</li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
@@ -146,14 +167,34 @@ const allTools = [
     desc: "Indent queries with keyword casing options.",
   },
   {
-    to: "/string-id-formatter",
-    label: "String & ID Formatter",
-    desc: "Case conversion, Base64, URL encoding and UUIDs.",
+    to: "/case-converter",
+    label: "Case Converter",
+    desc: "camelCase, snake_case, kebab-case, PascalCase and more, all at once.",
+  },
+  {
+    to: "/base64-encode-decode",
+    label: "Base64 Encoder / Decoder",
+    desc: "Encode or decode Base64, including the URL-safe alphabet.",
+  },
+  {
+    to: "/url-encoder-decoder",
+    label: "URL Encoder / Decoder",
+    desc: "Percent-encode or decode a URL component.",
+  },
+  {
+    to: "/uuid-generator",
+    label: "UUID v4 Generator",
+    desc: "Generate one or many cryptographically random UUID v4s.",
   },
   {
     to: "/text-transform",
     label: "Text Transform",
     desc: "Lines to a delimited list, and back.",
+  },
+  {
+    to: "/find-replace",
+    label: "Find & Replace",
+    desc: "Regex, whole-word and case-sensitive search and replace, in place.",
   },
   {
     to: "/bin-checker",
@@ -168,24 +209,38 @@ const allTools = [
   { to: "/webhook", label: "Webhook", desc: "Inspect live webhook deliveries." },
 ] as const;
 
-export function RelatedTools({ exclude }: { exclude?: string }) {
+export function RelatedTools({
+  exclude,
+  related,
+}: {
+  exclude?: string;
+  /** Paths of the tools most relevant to the current page, shown first. */
+  related?: string[];
+}) {
+  const items = allTools.filter((t) => t.to !== exclude);
+  if (related) {
+    items.sort((a, b) => {
+      const ai = related.indexOf(a.to);
+      const bi = related.indexOf(b.to);
+      return (ai === -1 ? related.length : ai) - (bi === -1 ? related.length : bi);
+    });
+  }
+
   return (
     <section className="border-t border-border py-10">
       <div className="mx-auto max-w-3xl px-4">
         <h2 className="text-xl font-semibold sm:text-2xl">Related tools</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {allTools
-            .filter((t) => t.to !== exclude)
-            .map((t) => (
-              <Link
-                key={t.to}
-                to={t.to}
-                className="card-surface p-4 transition-colors hover:border-primary"
-              >
-                <p className="font-medium">{t.label}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{t.desc}</p>
-              </Link>
-            ))}
+          {items.map((t) => (
+            <Link
+              key={t.to}
+              to={t.to}
+              className="card-surface p-4 transition-colors hover:border-primary"
+            >
+              <p className="font-medium">{t.label}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t.desc}</p>
+            </Link>
+          ))}
         </div>
       </div>
     </section>

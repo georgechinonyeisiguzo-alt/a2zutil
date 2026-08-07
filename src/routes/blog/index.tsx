@@ -15,9 +15,9 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:title", content: "Blog — a2zutil.dev" },
       {
         property: "og:description",
-        content: "Guides and roundups for developers, from a2zutil.dev.",
+        content: "Guides and roundups on JSON, SQL, webhooks and ID formats, from a2zutil.dev.",
       },
-      { property: "og:url", content: "/blog" },
+      { property: "og:url", content: `${match.context.origin}/blog` },
       { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/blog` }],
@@ -36,8 +36,7 @@ function BlogIndexPage() {
         <div className="mx-auto max-w-6xl px-4 pt-12 pb-8">
           <h1 className="text-3xl font-bold sm:text-4xl">Latest from us and around the internet</h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            Guides on the formats and tools developers touch every day, written by the a2zutil.dev
-            team.
+            Guides on the formats and tools people touch every day, written by the a2zutil.dev team.
           </p>
         </div>
       </div>

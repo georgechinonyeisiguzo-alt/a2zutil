@@ -50,17 +50,21 @@ export const caseLabels: Record<CaseKey, string> = {
   lower: "lowercase",
 };
 
-export function base64Encode(input: string): string {
+export function base64Encode(input: string, urlSafe = false): string {
   const bytes = new TextEncoder().encode(input);
   let binary = "";
   bytes.forEach((b) => {
     binary += String.fromCharCode(b);
   });
-  return btoa(binary);
+  const standard = btoa(binary);
+  return urlSafe ? standard.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") : standard;
 }
 
+/** Accepts both standard and URL-safe Base64 (with or without padding) regardless of which was used to encode. */
 export function base64Decode(input: string): string {
-  const binary = atob(input.trim().replace(/\s+/g, ""));
+  let normalized = input.trim().replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  while (normalized.length % 4 !== 0) normalized += "=";
+  const binary = atob(normalized);
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }

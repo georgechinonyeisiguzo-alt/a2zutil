@@ -4,19 +4,19 @@ import { ContentSection, RelatedTools } from "@/components/tools/ToolPage";
 export const Route = createFileRoute("/about")({
   head: ({ match }) => ({
     meta: [
-      { title: "About a2zutil.dev — Free Tools for Developers" },
+      { title: "About a2zutil.dev — Free Online Tools" },
       {
         name: "description",
         content:
-          "a2zutil.dev is a free, no-signup collection of developer utilities that run in your browser: formatters, encoders and a live Webhook.",
+          "a2zutil.dev is a free, no-signup collection of utilities that run in your browser: formatters, encoders and a live Webhook.",
       },
       { property: "og:title", content: "About a2zutil.dev" },
       {
         property: "og:description",
         content: "Why a2zutil.dev exists and how the tools handle your data.",
       },
-      { property: "og:url", content: "/about" },
-      { property: "og:type", content: "article" },
+      { property: "og:url", content: `${match.context.origin}/about` },
+      { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/about` }],
   }),
@@ -30,14 +30,14 @@ function AboutPage() {
         <div className="mx-auto max-w-3xl px-4 pt-12 pb-8">
           <h1 className="text-3xl font-bold sm:text-4xl">About a2zutil.dev</h1>
           <p className="mt-3 text-muted-foreground">
-            A small, fast toolkit for the everyday jobs that interrupt development work.
+            A small, fast toolkit for the everyday jobs that interrupt technical work.
           </p>
         </div>
       </div>
 
       <ContentSection title="What this is">
         <p>
-          a2zutil.dev collects the utilities developers reach for constantly — formatting a JSON
+          a2zutil.dev collects the utilities people reach for constantly — formatting a JSON
           response, untangling a query, converting a string, watching a webhook land — into one
           uncluttered site that loads instantly and asks nothing of you.
         </p>
@@ -61,9 +61,7 @@ function AboutPage() {
       </ContentSection>
 
       <ContentSection title="What is next">
-        <p>
-          Stay tuned.
-        </p>
+        <p>Stay tuned.</p>
       </ContentSection>
 
       <RelatedTools />

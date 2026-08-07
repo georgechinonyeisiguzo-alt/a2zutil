@@ -4,7 +4,13 @@ import { FEATURES } from "@/lib/feature-flags";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ContentSection, FaqSection, RelatedTools, ToolHero } from "@/components/tools/ToolPage";
+import {
+  ContentSection,
+  FaqSection,
+  HowToUse,
+  RelatedTools,
+  ToolHero,
+} from "@/components/tools/ToolPage";
 import { BinLookupError, lookupBin, type BinResult } from "@/lib/bin-lookup";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 
@@ -14,19 +20,22 @@ export const Route = createFileRoute("/bin-checker")({
   },
   head: ({ match }) => ({
     meta: [
-      { title: "BIN — Card Issuer Lookup — a2zutil.dev" },
+      { title: "Free BIN Checker — bincheck.io Alternative — a2zutil.dev" },
       {
         name: "description",
         content:
-          "Look up a card's issuing bank, network, type and country from its BIN/IIN. Only the first 6-8 digits ever leave your browser.",
+          "A free, no-signup alternative to bincheck.io: look up a card's issuing bank, network, type and country from its BIN/IIN. Only the first 6-8 digits ever leave your browser.",
       },
-      { property: "og:title", content: "BIN / IIN Checker — a2zutil.dev" },
+      {
+        property: "og:title",
+        content: "BIN / IIN Checker — bincheck.io Alternative — a2zutil.dev",
+      },
       {
         property: "og:description",
-        content: "Card BIN/IIN issuer lookup.",
+        content: "Card BIN/IIN issuer lookup. Free, no signup.",
       },
-      { property: "og:url", content: "/bin-checker" },
-      { property: "og:type", content: "article" },
+      { property: "og:url", content: `${match.context.origin}/bin-checker` },
+      { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${match.context.origin}/bin-checker` }],
   }),
@@ -87,6 +96,14 @@ function BinCheckerPage() {
               <Search /> {loading ? "Looking up…" : "Look up issuer"}
             </Button>
           </div>
+
+          <HowToUse
+            steps={[
+              "Enter a BIN (6-8 digits) — only digits are used, and typing further is capped there.",
+              'Press "Look up issuer" to fetch network, type, brand, country and bank.',
+              "If the lookup returns no result, try dropping back to just the first 6 digits — very new 8-digit ranges are sometimes only indexed under their 6-digit prefix.",
+            ]}
+          />
 
           {error ? (
             <p className="mt-4 rounded-md border border-destructive px-3 py-2 font-mono text-xs text-destructive">
@@ -166,6 +183,7 @@ function BinCheckerPage() {
       <AdBanner />
 
       <ContentSection title="Reading the result">
+        <h3 className="text-base font-semibold text-foreground">Scheme, brand, type and prepaid</h3>
         <p>
           <strong>Scheme</strong> is the payment network — Visa, Mastercard, Amex, Discover — and{" "}
           <strong>brand</strong> is a more specific product under that network, which can differ
@@ -175,6 +193,7 @@ function BinCheckerPage() {
           needs to reject prepaid cards for a subscription that requires a card capable of recurring
           charges.
         </p>
+        <h3 className="text-base font-semibold text-foreground">Why some fields come back blank</h3>
         <p>
           Not every field is always populated. binlist.net is a community-maintained database, and
           BIN ranges are periodically bought, sold or reassigned between banks — a lookup can
@@ -184,26 +203,31 @@ function BinCheckerPage() {
         </p>
       </ContentSection>
 
-      <ContentSection title="How to use it">
-        <ol className="list-decimal space-y-2 pl-5">
-          <li>
-            Enter a BIN (6-8 digits) — only digits are used, and typing further is capped there.
-          </li>
-          <li>Press &quot;Look up issuer&quot; to fetch network, type, brand, country and bank.</li>
-          <li>
-            If the lookup returns no result, try dropping back to just the first 6 digits — very new
-            8-digit ranges are sometimes only indexed under their 6-digit prefix.
-          </li>
-        </ol>
+      <ContentSection title="A free alternative to bincheck.io">
+        <p>
+          Sites like bincheck.io and bincodes.com run the same binlist.net-backed lookup behind
+          ad-heavy pages, and some cap free usage or push bulk lookups behind a signup wall. This
+          tool queries the same free binlist.net data with no account and no paywall, on a page that
+          states plainly what&apos;s sent: only the 6-8 digit BIN, never a full card number — the
+          input itself is capped at 8 digits so a real card number can&apos;t be pasted in by
+          mistake.
+        </p>
       </ContentSection>
 
-      <RelatedTools exclude="/bin-checker" />
+      <RelatedTools
+        exclude="/bin-checker"
+        related={["/temp-email", "/webhook", "/case-converter"]}
+      />
 
       <AdBanner />
 
       <FaqSection
         title="BIN/IIN checker FAQ"
         items={[
+          {
+            q: "Is this a free alternative to bincheck.io?",
+            a: "Yes — the same BIN/IIN issuer lookup (bank, network, type, country) with no signup and no bulk-lookup paywall. It uses the same underlying binlist.net data as many BIN-checker sites, just without the ad-heavy wrapper or account requirement.",
+          },
           {
             q: "Is my card sent anywhere?",
             a: "No. Only the leading 6-8 digits (the BIN/IIN) are sent to the lookup API — the rest of any card number you paste is discarded before the request is made, and the input field itself is capped at 8 digits so a full number can't be typed in.",
