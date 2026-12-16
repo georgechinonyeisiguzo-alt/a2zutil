@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s http://localhost:8081/json-formatter)",
+      "Bash(python3 -c ' *)",
+      "Bash(lsof -ti:8081)",
+      "Bash(curl -s \"http://localhost:8081/string-id-formatter?mode=base64&dir=decode\")",
+      "Bash(curl -s \"http://localhost:8081/text-transform?mode=toLines\")",
+      "Bash(curl -s \"http://localhost:8081/json-csv-converter?dir=csvToJson\")",
+      "Bash(npx --no-install playwright --version)",
+      "Bash(node --input-type=module -e ' *)",
+      "Bash(lsof -ti:8080)",
+      "Bash(grep -n \"og:url\\\\|og:type\\\\|match.context.origin\\\\|head: \\(\" src/routes/blog/\\\\$slug.tsx src/routes/blog/index.tsx)",
+      "Read(//Users/georgeisiguzo/Documents/web/a2zutil/src/routes/blog/**)",
+      "Bash(node -e 'import\\('\\\\''./.vercel/output/functions/__server.func/index.mjs'\\\\''\\).then\\(async m => { *)",
+      "Bash(node -e ' *)",
+      "Bash(timeout 60 node -e ' *)"
+    ],
+    "additionalDirectories": [
+      "/private/tmp/claude-501/-Users-georgeisiguzo-Documents-web-a2zutil/0112a805-e443-4484-8dd5-641a45060799/scratchpad"
+    ]
+  }
+}

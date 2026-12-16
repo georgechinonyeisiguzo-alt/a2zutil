@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/purge-webhooks",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/purge-temp-emails",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/purge-tool-requests",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}
