@@ -1,3 +1,5 @@
+import { gamePaths } from "@/lib/games/catalog";
+
 /**
  * Per-tool kill switches, controlled entirely from env vars — see
  * .env.example. Set VITE_FEATURE_<NAME>=false to disable a tool: its route
@@ -17,6 +19,7 @@ export const FEATURES = {
   binChecker: import.meta.env["VITE_FEATURE_BIN_CHECKER"] !== "false",
   tempEmail: import.meta.env["VITE_FEATURE_TEMP_EMAIL"] !== "false",
   webhookReceiver: import.meta.env["VITE_FEATURE_WEBHOOK_RECEIVER"] !== "false",
+  play: import.meta.env["VITE_FEATURE_PLAY"] !== "false",
   adSlots: import.meta.env["VITE_FEATURE_AD_SLOTS"] !== "false",
   toolRequests: import.meta.env["VITE_FEATURE_TOOL_REQUESTS"] !== "false",
   analytics: import.meta.env["VITE_FEATURE_ANALYTICS"] !== "false",
@@ -44,6 +47,8 @@ export const FEATURE_ROUTES: Record<RouteFeatureKey, string | string[]> = {
   binChecker: "/bin-checker",
   tempEmail: "/temp-email",
   webhookReceiver: "/webhook",
+  // The Play hub and every game page share one kill switch.
+  play: ["/play", ...gamePaths],
 };
 
 /** True unless `path` names a known tool route whose flag is off. */

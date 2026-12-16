@@ -10,6 +10,8 @@ import {
 import { isRouteEnabled } from "@/lib/feature-flags";
 
 const allPrimaryLinks = [
+  { to: "/tools", label: "Tools" },
+  { to: "/play", label: "Play" },
   { to: "/json-formatter", label: "JSON" },
   { to: "/case-converter", label: "Text" },
   { to: "/webhook", label: "Webhook" },

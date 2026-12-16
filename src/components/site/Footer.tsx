@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { isRouteEnabled } from "@/lib/feature-flags";
+import { liveGames } from "@/lib/games/catalog";
 
 const allTools = [
+  { to: "/tools", label: "All tools" },
   { to: "/json-formatter", label: "JSON Tools" },
   { to: "/sql-formatter", label: "SQL Formatter" },
   { to: "/case-converter", label: "Text" },
@@ -13,6 +15,8 @@ const allTools = [
 ] as const;
 
 const tools = allTools.filter((t) => isRouteEnabled(t.to));
+
+const games = isRouteEnabled("/play") ? liveGames : [];
 
 const site = [
   { to: "/blog", label: "Blog" },
@@ -45,6 +49,30 @@ export function Footer() {
             ))}
           </ul>
         </div>
+        {games.length > 0 ? (
+          <div>
+            <p className="text-sm font-semibold">Play</p>
+            <ul className="mt-3 space-y-2">
+              <li>
+                <Link to="/play" className="text-sm text-muted-foreground hover:text-foreground">
+                  All games
+                </Link>
+              </li>
+              {games.map((g) => (
+                <li key={g.slug}>
+                  <a
+                    href={g.href}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    {g.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <div>
           <p className="text-sm font-semibold">Site</p>
           <ul className="mt-3 space-y-2">
@@ -55,14 +83,6 @@ export function Footer() {
                 </Link>
               </li>
             ))}
-          </ul>
-        </div>
-        <div>
-          <p className="text-sm font-semibold">Coming soon</p>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li>JWT Decoder</li>
-            <li>Unix Timestamp Converter</li>
-            <li>Regex Tester</li>
           </ul>
         </div>
       </div>

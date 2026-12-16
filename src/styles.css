@@ -107,3 +107,10 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
 }
+
+@utility grid-backdrop-flat {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}

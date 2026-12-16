@@ -28,12 +28,14 @@ import { Route as StringIdFormatterRouteImport } from './routes/string-id-format
 import { Route as TempEmailRouteImport } from './routes/temp-email'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TextTransformRouteImport } from './routes/text-transform'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as UrlEncoderDecoderRouteImport } from './routes/url-encoder-decoder'
 import { Route as UuidGeneratorRouteImport } from './routes/uuid-generator'
 import { Route as WebhookRouteImport } from './routes/webhook'
 import { Route as WebhookReceiverRouteImport } from './routes/webhook-receiver'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as PlayIndexRouteImport } from './routes/play/index'
 import { Route as WhTokenRouteImport } from './routes/wh.$token'
 import { Route as ApiBinLookupDigitsRouteImport } from './routes/api/bin-lookup/$digits'
 import { Route as ApiCronPurgeTempEmailsRouteImport } from './routes/api/cron/purge-temp-emails'
@@ -136,6 +138,11 @@ const TextTransformRoute = TextTransformRouteImport.update({
   path: '/text-transform',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UrlEncoderDecoderRoute = UrlEncoderDecoderRouteImport.update({
   id: '/url-encoder-decoder',
   path: '/url-encoder-decoder',
@@ -164,6 +171,11 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayIndexRoute = PlayIndexRouteImport.update({
+  id: '/play/',
+  path: '/play/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WhTokenRoute = WhTokenRouteImport.update({
@@ -218,6 +230,7 @@ export interface FileRoutesByFullPath {
   '/temp-email': typeof TempEmailRoute
   '/terms': typeof TermsRoute
   '/text-transform': typeof TextTransformRoute
+  '/tools': typeof ToolsRoute
   '/url-encoder-decoder': typeof UrlEncoderDecoderRoute
   '/uuid-generator': typeof UuidGeneratorRoute
   '/webhook': typeof WebhookRoute
@@ -225,6 +238,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/wh/$token': typeof WhTokenRoute
   '/blog/': typeof BlogIndexRoute
+  '/play/': typeof PlayIndexRoute
   '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
   '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
   '/api/cron/purge-tool-requests': typeof ApiCronPurgeToolRequestsRoute
@@ -251,6 +265,7 @@ export interface FileRoutesByTo {
   '/temp-email': typeof TempEmailRoute
   '/terms': typeof TermsRoute
   '/text-transform': typeof TextTransformRoute
+  '/tools': typeof ToolsRoute
   '/url-encoder-decoder': typeof UrlEncoderDecoderRoute
   '/uuid-generator': typeof UuidGeneratorRoute
   '/webhook': typeof WebhookRoute
@@ -258,6 +273,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/wh/$token': typeof WhTokenRoute
   '/blog': typeof BlogIndexRoute
+  '/play': typeof PlayIndexRoute
   '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
   '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
   '/api/cron/purge-tool-requests': typeof ApiCronPurgeToolRequestsRoute
@@ -285,6 +301,7 @@ export interface FileRoutesById {
   '/temp-email': typeof TempEmailRoute
   '/terms': typeof TermsRoute
   '/text-transform': typeof TextTransformRoute
+  '/tools': typeof ToolsRoute
   '/url-encoder-decoder': typeof UrlEncoderDecoderRoute
   '/uuid-generator': typeof UuidGeneratorRoute
   '/webhook': typeof WebhookRoute
@@ -292,6 +309,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/wh/$token': typeof WhTokenRoute
   '/blog/': typeof BlogIndexRoute
+  '/play/': typeof PlayIndexRoute
   '/api/bin-lookup/$digits': typeof ApiBinLookupDigitsRoute
   '/api/cron/purge-temp-emails': typeof ApiCronPurgeTempEmailsRoute
   '/api/cron/purge-tool-requests': typeof ApiCronPurgeToolRequestsRoute
@@ -320,6 +338,7 @@ export interface FileRouteTypes {
     | '/temp-email'
     | '/terms'
     | '/text-transform'
+    | '/tools'
     | '/url-encoder-decoder'
     | '/uuid-generator'
     | '/webhook'
@@ -327,6 +346,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/wh/$token'
     | '/blog/'
+    | '/play/'
     | '/api/bin-lookup/$digits'
     | '/api/cron/purge-temp-emails'
     | '/api/cron/purge-tool-requests'
@@ -353,6 +373,7 @@ export interface FileRouteTypes {
     | '/temp-email'
     | '/terms'
     | '/text-transform'
+    | '/tools'
     | '/url-encoder-decoder'
     | '/uuid-generator'
     | '/webhook'
@@ -360,6 +381,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/wh/$token'
     | '/blog'
+    | '/play'
     | '/api/bin-lookup/$digits'
     | '/api/cron/purge-temp-emails'
     | '/api/cron/purge-tool-requests'
@@ -386,6 +408,7 @@ export interface FileRouteTypes {
     | '/temp-email'
     | '/terms'
     | '/text-transform'
+    | '/tools'
     | '/url-encoder-decoder'
     | '/uuid-generator'
     | '/webhook'
@@ -393,6 +416,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/wh/$token'
     | '/blog/'
+    | '/play/'
     | '/api/bin-lookup/$digits'
     | '/api/cron/purge-temp-emails'
     | '/api/cron/purge-tool-requests'
@@ -420,6 +444,7 @@ export interface RootRouteChildren {
   TempEmailRoute: typeof TempEmailRoute
   TermsRoute: typeof TermsRoute
   TextTransformRoute: typeof TextTransformRoute
+  ToolsRoute: typeof ToolsRoute
   UrlEncoderDecoderRoute: typeof UrlEncoderDecoderRoute
   UuidGeneratorRoute: typeof UuidGeneratorRoute
   WebhookRoute: typeof WebhookRoute
@@ -427,6 +452,7 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   WhTokenRoute: typeof WhTokenRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  PlayIndexRoute: typeof PlayIndexRoute
   ApiBinLookupDigitsRoute: typeof ApiBinLookupDigitsRoute
   ApiCronPurgeTempEmailsRoute: typeof ApiCronPurgeTempEmailsRoute
   ApiCronPurgeToolRequestsRoute: typeof ApiCronPurgeToolRequestsRoute
@@ -569,6 +595,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TextTransformRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/url-encoder-decoder': {
       id: '/url-encoder-decoder'
       path: '/url-encoder-decoder'
@@ -609,6 +642,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play/': {
+      id: '/play/'
+      path: '/play'
+      fullPath: '/play/'
+      preLoaderRoute: typeof PlayIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wh/$token': {
@@ -676,6 +716,7 @@ const rootRouteChildren: RootRouteChildren = {
   TempEmailRoute: TempEmailRoute,
   TermsRoute: TermsRoute,
   TextTransformRoute: TextTransformRoute,
+  ToolsRoute: ToolsRoute,
   UrlEncoderDecoderRoute: UrlEncoderDecoderRoute,
   UuidGeneratorRoute: UuidGeneratorRoute,
   WebhookRoute: WebhookRoute,
@@ -683,6 +724,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   WhTokenRoute: WhTokenRoute,
   BlogIndexRoute: BlogIndexRoute,
+  PlayIndexRoute: PlayIndexRoute,
   ApiBinLookupDigitsRoute: ApiBinLookupDigitsRoute,
   ApiCronPurgeTempEmailsRoute: ApiCronPurgeTempEmailsRoute,
   ApiCronPurgeToolRequestsRoute: ApiCronPurgeToolRequestsRoute,

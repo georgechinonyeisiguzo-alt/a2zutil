@@ -7,6 +7,8 @@ import { visibleBlogPosts } from "@/lib/blog-posts";
 // theirs from `publishedAt` instead, since that's already tracked per-post).
 const routes = [
   { path: "/", changefreq: "weekly", priority: "1.0", lastmod: "2026-08-06" },
+  { path: "/tools", changefreq: "weekly", priority: "0.9", lastmod: "2026-10-09" },
+  { path: "/play", changefreq: "weekly", priority: "0.8", lastmod: "2026-10-09" },
   { path: "/json-formatter", changefreq: "monthly", priority: "0.9", lastmod: "2026-08-06" },
   { path: "/json-csv-converter", changefreq: "monthly", priority: "0.9", lastmod: "2026-08-06" },
   { path: "/json-compare", changefreq: "monthly", priority: "0.9", lastmod: "2026-08-06" },

@@ -38,7 +38,7 @@ Other scripts: `bun run build`, `bun run lint`, `bun run format`.
 
 ```
 src/
-  routes/         File-based routes: one file per tool page, plus blog and api/
+  routes/         File-based routes: one file per tool page, plus blog, play and api/
     api/          Server routes: BIN lookup, inbound email webhook, cron purge jobs
   components/     ui/ (shadcn), tools/ (shared tool layout), site/ (header, footer), ads/, blog/
   lib/            Tool logic (SQL formatter, JSON diff/repair, text transforms), server functions, feature flags

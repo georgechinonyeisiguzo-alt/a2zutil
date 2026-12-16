@@ -1,32 +1,19 @@
-import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Braces,
-  Database,
-  Type,
-  Binary,
-  Link2,
-  Fingerprint,
-  Webhook,
+  Gamepad2,
   ShieldCheck,
   Zap,
   Smartphone,
   Wallet,
-  Clock,
+  Webhook,
   ArrowRight,
-  ArrowLeft,
-  CreditCard,
-  Mail,
-  FormInput,
-  Plug,
-  Search,
-  Replace,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { AdBanner, AdRailLayout } from "@/components/ads/AdSlot";
 import { LatestBlogSection } from "@/components/blog/LatestBlogSection";
-import { isRouteEnabled } from "@/lib/feature-flags";
+import { FEATURES } from "@/lib/feature-flags";
+import { liveGames } from "@/lib/games/catalog";
+import { tools } from "@/lib/tools-catalog";
 
 export const Route = createFileRoute("/")({
   head: ({ match }) => ({
@@ -50,97 +37,7 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const allTools = [
-  {
-    to: "/json-formatter",
-    icon: Braces,
-    name: "JSON Formatter",
-    desc: "Pretty-print, minify and validate JSON, with auto-repair for common invalid JSON.",
-  },
-  {
-    to: "/json-csv-converter",
-    icon: Braces,
-    name: "JSON to CSV",
-    desc: "Convert a JSON array of objects to CSV, or paste CSV back to JSON.",
-  },
-  {
-    to: "/json-compare",
-    icon: Braces,
-    name: "JSON Compare",
-    desc: "Diff two JSON documents and see every added, removed and changed value.",
-  },
-  {
-    to: "/sql-formatter",
-    icon: Database,
-    name: "SQL Formatter",
-    desc: "Indent messy queries with uppercase or lowercase keywords.",
-  },
-  {
-    to: "/case-converter",
-    icon: Type,
-    name: "Case Converter",
-    desc: "camelCase, snake_case, kebab-case, PascalCase and more, all at once.",
-  },
-  {
-    to: "/base64-encode-decode",
-    icon: Binary,
-    name: "Base64 Encoder / Decoder",
-    desc: "Encode or decode Base64, including the URL-safe alphabet.",
-  },
-  {
-    to: "/url-encoder-decoder",
-    icon: Link2,
-    name: "URL Encoder / Decoder",
-    desc: "Percent-encode or decode a URL component.",
-  },
-  {
-    to: "/uuid-generator",
-    icon: Fingerprint,
-    name: "UUID v4 Generator",
-    desc: "Generate one or many cryptographically random UUID v4s.",
-  },
-  {
-    to: "/text-transform",
-    icon: Type,
-    name: "Text Transform",
-    desc: "Turn a list of lines into a delimited string, and back.",
-  },
-  {
-    to: "/find-replace",
-    icon: Replace,
-    name: "Find & Replace",
-    desc: "Regex, whole-word and case-sensitive search and replace, in place.",
-  },
-  {
-    to: "/bin-checker",
-    icon: CreditCard,
-    name: "BIN Checker",
-    desc: "Look up a card's issuer, network and country from its BIN/IIN.",
-  },
-  {
-    to: "/temp-email",
-    icon: Mail,
-    name: "Temporary Email",
-    desc: "Get a disposable address and watch incoming mail arrive live.",
-  },
-  {
-    to: "/webhook",
-    icon: Webhook,
-    name: "Webhook",
-    desc: "Get a temporary URL and inspect incoming requests live.",
-  },
-] as const;
-
-const tools = allTools.filter((t) => isRouteEnabled(t.to));
-
-const soon = [
-  { icon: ShieldCheck, name: "JWT Decoder" },
-  { icon: FormInput, name: "Dev Form Builder" },
-  { icon: Plug, name: "WebSocket Tester" },
-] as const;
-
-const TOOLS_PER_PAGE = 9;
-const SOON_PER_PAGE = 3;
+const FEATURED_TOOLS = ["JSON Formatter", "SQL Formatter", "Webhook", "Temporary Email"];
 
 const why = [
   {
@@ -171,42 +68,8 @@ const why = [
 ];
 
 function Home() {
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
-
-  const normalizedQuery = query.trim().toLowerCase();
-
-  const filteredTools = useMemo(
-    () =>
-      tools.filter(
-        (t) =>
-          !normalizedQuery ||
-          t.name.toLowerCase().includes(normalizedQuery) ||
-          t.desc.toLowerCase().includes(normalizedQuery),
-      ),
-    [normalizedQuery],
-  );
-
-  const filteredSoon = useMemo(
-    () => soon.filter((t) => !normalizedQuery || t.name.toLowerCase().includes(normalizedQuery)),
-    [normalizedQuery],
-  );
-
-  const pageCount = Math.max(
-    Math.ceil(filteredTools.length / TOOLS_PER_PAGE),
-    Math.ceil(filteredSoon.length / SOON_PER_PAGE),
-    1,
-  );
-  const currentPage = Math.min(page, pageCount);
-
-  const visibleTools = filteredTools.slice(
-    (currentPage - 1) * TOOLS_PER_PAGE,
-    currentPage * TOOLS_PER_PAGE,
-  );
-  const visibleSoon = filteredSoon.slice(
-    (currentPage - 1) * SOON_PER_PAGE,
-    currentPage * SOON_PER_PAGE,
-  );
+  const play = FEATURES.play;
+  const featuredTools = tools.filter((t) => FEATURED_TOOLS.includes(t.name));
 
   return (
     <AdRailLayout>
@@ -216,110 +79,94 @@ function Home() {
           <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-muted-foreground">
             <span className="size-2 rounded-full bg-primary" /> no signup · all in one place · free
           </p>
-          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold sm:text-5xl">
-            Free online tools — formatters, webhook testing, and more.
+          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold sm:text-6xl">
+            {play
+              ? "Free online tools — and a game for the break."
+              : "Free online tools — formatters, webhook testing, and more."}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
             a2zutil.dev is a fast, growing library of free online tools — formatters, converters,
-            encoders and live testing utilities — starting with JSON, SQL, string/ID tools and a
-            Webhook, with new additions shipping regularly.
+            encoders and live testing utilities.
+            {play ? " Now with Play: a game for the break, nothing to install." : ""}
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            {isRouteEnabled("/json-formatter") ? (
-              <Link
-                to="/json-formatter"
-                className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-              >
-                Open JSON Tools <ArrowRight className="size-4" />
-              </Link>
-            ) : null}
-            {isRouteEnabled("/webhook") ? (
-              <Link
-                to="/webhook"
-                className="inline-flex h-10 items-center rounded-md border border-border bg-surface px-5 text-sm font-medium transition-colors hover:border-primary"
-              >
-                Test a webhook
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="text-2xl font-semibold">The toolkit</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Pick a tool and get straight to work.</p>
-
-        <div className="relative mt-6 max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search tools..."
-            aria-label="Search tools"
-            className="pl-9"
-          />
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleTools.map((t) => (
+          <div
+            className={`mx-auto mt-12 grid max-w-5xl gap-6 text-left ${play ? "md:grid-cols-2" : ""}`}
+          >
             <Link
-              key={t.to}
-              to={t.to}
-              className="card-surface group p-5 transition-colors hover:border-primary"
+              to="/tools"
+              className="card-surface group flex flex-col p-6 transition-colors hover:border-primary sm:p-8"
             >
-              <span className="grid size-10 place-items-center rounded-lg bg-muted text-primary">
-                <t.icon className="size-5" />
-              </span>
-              <p className="mt-4 font-semibold">{t.name}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{t.desc}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm text-primary">
-                Open{" "}
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+              <div className="flex items-start justify-between">
+                <span className="grid size-12 place-items-center rounded-xl bg-muted text-primary">
+                  <Braces className="size-6" />
+                </span>
+                <span className="font-mono text-sm text-muted-foreground">/tools</span>
+              </div>
+              <h2 className="mt-8 text-3xl font-bold">Tools</h2>
+              <p className="mt-3 text-muted-foreground">
+                Formatters, converters, encoders and live testing utilities. Most run entirely in
+                your browser.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {featuredTools.map((t) => (
+                  <span
+                    key={t.to}
+                    className="rounded-md border border-border bg-background px-2.5 py-1 font-mono text-xs"
+                  >
+                    {t.name}
+                  </span>
+                ))}
+                {tools.length > featuredTools.length ? (
+                  <span className="rounded-md border border-border bg-background px-2.5 py-1 font-mono text-xs">
+                    +{tools.length - featuredTools.length} more
+                  </span>
+                ) : null}
+              </div>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-8 font-medium text-primary">
+                Browse {tools.length} tools
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>
-          ))}
-          {visibleSoon.map((t) => (
-            <div key={t.name} className="card-surface p-5 opacity-60">
-              <span className="grid size-10 place-items-center rounded-lg bg-muted text-muted-foreground">
-                <t.icon className="size-5" />
-              </span>
-              <p className="mt-4 font-semibold">{t.name}</p>
-              <p className="mt-1 text-sm text-muted-foreground">Coming soon.</p>
-            </div>
-          ))}
-        </div>
 
-        {visibleTools.length === 0 && visibleSoon.length === 0 ? (
-          <p className="mt-6 text-sm text-muted-foreground">No tools match &quot;{query}&quot;.</p>
-        ) : null}
-
-        {pageCount > 1 ? (
-          <div className="mt-8 flex items-center justify-center gap-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage <= 1}
-            >
-              <ArrowLeft className="size-3.5" /> Previous
-            </Button>
-            <span className="text-sm text-muted-foreground">
-              Page {currentPage} of {pageCount}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-              disabled={currentPage >= pageCount}
-            >
-              Next <ArrowRight className="size-3.5" />
-            </Button>
+            {play ? (
+              <Link
+                to="/play"
+                className="card-surface group flex flex-col p-6 transition-colors hover:border-accent sm:p-8"
+              >
+                <div className="flex items-start justify-between">
+                  <span className="grid size-12 place-items-center rounded-xl bg-muted text-accent">
+                    <Gamepad2 className="size-6" />
+                  </span>
+                  <span className="flex items-center gap-2 font-mono text-sm text-muted-foreground">
+                    <span className="rounded bg-accent px-1.5 py-0.5 text-xs font-bold text-accent-foreground">
+                      new
+                    </span>
+                    /play
+                  </span>
+                </div>
+                <h2 className="mt-8 text-3xl font-bold">Play</h2>
+                <p className="mt-3 text-muted-foreground">
+                  In-browser games for a break between tasks. No installs.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {liveGames.map((g) => (
+                    <span
+                      key={g.slug}
+                      className="rounded-md border border-border bg-background px-2.5 py-1 font-mono text-xs"
+                    >
+                      {g.name}
+                    </span>
+                  ))}
+                </div>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-8 font-medium text-accent">
+                  Start playing
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ) : null}
           </div>
-        ) : null}
+        </div>
       </section>
 
       <AdBanner wide />
